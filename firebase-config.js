@@ -1,9 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore, doc, getDoc, setDoc, addDoc, collection, deleteDoc,
-  query, orderBy, limit, where, getDocs, onSnapshot, serverTimestamp, Timestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDGypzKnmbvNVzJwq9QXZ4NiTr5k0M18I8",
@@ -32,11 +29,7 @@ export {
   collection,
   deleteDoc,
   query,
-  orderBy,
-  limit,
   where,
-  getDocs,
   onSnapshot,
-  serverTimestamp,
-  Timestamp
+  serverTimestamp
 };
