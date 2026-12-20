@@ -3,387 +3,231 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Volunteer Portal — U&I DJF</title>
+  <title>U&I DJF RollCall — Volunteer Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            uandi: { red: '#E63946', dark: '#111827', light: '#F9FAFB' }
+            uandi: { red: '#E63946', dark: '#0F172A', light: '#F8FAFC' }
           }
         }
       }
     };
   </script>
 </head>
-<body class="bg-uandi-light text-uandi-dark font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-uandi-light text-uandi-dark font-sans antialiased min-h-dvh flex flex-col">
 
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-20 w-full">
-    <div class="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-2">
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+    <div class="w-full px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
         <img src="uandi.png" alt="U&I Logo" class="h-8 w-auto object-contain shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-        <div class="hidden w-8 h-8 rounded bg-uandi-red text-white font-bold items-center justify-center text-sm shrink-0">U&I</div>
-        <span class="font-semibold text-sm sm:text-base border-l border-gray-200 pl-3 truncate">Volunteer Portal</span>
+        <div class="hidden px-2 h-8 rounded bg-uandi-red text-white font-bold items-center justify-center text-xs shrink-0">U&I DJF</div>
+        <span class="font-bold text-base sm:text-lg tracking-tight border-l border-gray-200 pl-3 truncate">
+          DJF <span class="text-uandi-red">RollCall</span>
+        </span>
       </div>
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <a id="adminLink" href="admin.html" class="hidden min-h-[40px] inline-flex items-center text-xs sm:text-sm text-uandi-red font-medium hover:underline px-2.5 py-1.5 rounded-md">
-          Admin Console
-        </a>
-        <button id="logoutBtn" class="min-h-[40px] text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 px-3.5 py-1.5 rounded-md font-medium transition">
-          Sign Out
-        </button>
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="volBadge" class="hidden sm:inline-block text-xs text-gray-500 truncate max-w-[200px]"></span>
+        <button id="logoutBtn" class="px-3.5 py-2 rounded-lg border border-gray-300 text-xs sm:text-sm font-medium hover:bg-gray-50 transition">Sign Out</button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 w-full px-4 sm:px-6 lg:px-10 py-5 sm:py-7 space-y-5 sm:space-y-6">
+  <main class="flex-1 w-full px-4 sm:px-8 py-6 space-y-6">
 
-    <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 flex items-center justify-between gap-4">
-      <div class="min-w-0">
-        <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Welcome</p>
-        <h1 id="volName" class="text-lg sm:text-xl font-bold mt-0.5 truncate">Volunteer</h1>
-        <p id="volSubline" class="text-xs text-gray-500 mt-0.5 truncate">Paired Students: 0</p>
-      </div>
-      <div class="text-right shrink-0">
-        <p class="text-xs text-gray-500">My Attendance</p>
-        <p id="myRateTop" class="text-xl sm:text-2xl font-bold text-uandi-red">0%</p>
-      </div>
-    </div>
-
-    <nav aria-label="Volunteer sections" class="flex border-b border-gray-200 gap-6 overflow-x-auto">
-      <button data-tab="markChildTab" class="tab-btn min-h-[44px] pb-3 text-sm font-semibold border-b-2 border-uandi-red text-uandi-red whitespace-nowrap">
-        Mark Children Attendance
-      </button>
-      <button data-tab="childLogsTab" class="tab-btn min-h-[44px] pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
-        Children Attendance View
-      </button>
-      <button data-tab="myAttTab" class="tab-btn min-h-[44px] pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
-        My Attendance
-      </button>
-    </nav>
-
-    <section id="markChildTab" class="tab-panel space-y-4">
-      <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-uandi-red overflow-hidden">
-        <div class="p-4 sm:p-6 bg-red-50/40 border-b border-gray-200 flex flex-col xl:flex-row xl:items-end justify-between gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full xl:max-w-4xl">
-            <div>
-              <label for="sessionDate" class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
-              <input type="date" id="sessionDate" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
-            </div>
-            <div>
-              <label for="sessionTopic" class="block text-xs font-medium text-gray-600 mb-1">Session Topic</label>
-              <input type="text" id="sessionTopic" value="Regular Class" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
-            </div>
-            <div>
-              <label for="childScopeSelect" class="block text-xs font-medium text-gray-600 mb-1">Children Scope</label>
-              <select id="childScopeSelect" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red">
-                <option value="mine">My Assigned Children</option>
-                <option value="all">All Center Children</option>
-              </select>
-            </div>
+    <section class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-3 flex-wrap">
+            <h1 class="text-xl font-bold">Children's Attendance</h1>
+            <span id="recordBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">Not Created</span>
+            <span id="dirtyBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Unsaved Edits</span>
           </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-            <span id="recordStatusBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">
-              Not Created
-            </span>
-            <button id="createRecordBtn" class="min-h-[44px] bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
-              Create Children Roster
-            </button>
-            <button id="submitRecordBtn" class="hidden min-h-[44px] bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition">
-              Submit Attendance
-            </button>
-          </div>
+          <p class="text-xs text-gray-500">Mark your assigned children or all center children, then submit or update.</p>
         </div>
-
-        <div class="p-4 sm:p-6 space-y-4">
-          <p id="saveToast" role="status" class="text-sm text-green-700 font-medium hidden"></p>
-
-          <div id="notCreatedState" class="py-12 px-4 text-center border border-dashed border-gray-300 rounded-xl bg-gray-50/50 space-y-2">
-            <p class="text-sm sm:text-base font-semibold text-gray-800">No children attendance record created for this date yet.</p>
-            <p class="text-xs sm:text-sm text-gray-500">Click "Create Children Roster" above to start marking.</p>
-          </div>
-
-          <div id="markChildList" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="createRecordBtn" class="px-4 py-2.5 rounded-xl bg-uandi-dark text-white text-sm font-semibold hover:bg-slate-800 transition">Create Session</button>
+          <button id="submitRecordBtn" class="hidden px-5 py-2.5 rounded-xl bg-uandi-red text-white text-sm font-semibold hover:bg-red-700 transition">Submit Attendance</button>
+          <button id="exportCsvBtn" class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium hover:bg-gray-50 transition">Export CSV</button>
         </div>
       </div>
-    </section>
 
-    <section id="childLogsTab" class="tab-panel hidden space-y-6">
-      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="font-semibold text-base">Student Attendance Summary</h2>
-            <p class="text-xs text-gray-500">Attendance rates across recorded sessions</p>
-          </div>
-          <select id="summaryScopeSelect" class="min-h-[40px] border border-gray-300 rounded-lg px-3 py-1.5 text-xs bg-white self-start sm:self-auto">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Session Date</label>
+          <input id="sessionDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Roster Scope</label>
+          <select id="childScopeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white">
             <option value="mine">My Assigned Children</option>
             <option value="all">All Center Children</option>
           </select>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
-              <tr>
-                <th class="px-4 sm:px-6 py-3">Child</th>
-                <th class="px-4 sm:px-6 py-3">Grade</th>
-                <th class="px-4 sm:px-6 py-3 hidden sm:table-cell">Mentor</th>
-                <th class="px-4 sm:px-6 py-3">Present</th>
-                <th class="px-4 sm:px-6 py-3 text-right">Rate</th>
-              </tr>
-            </thead>
-            <tbody id="childSummaryBody" class="divide-y divide-gray-100"></tbody>
-          </table>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-gray-600">Session Topic</label>
+            <button id="copyLastTopicBtn" type="button" class="text-xs text-uandi-red font-medium hover:underline">Use Last Topic</button>
+          </div>
+          <input id="sessionTopic" type="text" placeholder="e.g., Reading & Phonics" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
         </div>
       </div>
 
-      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-gray-200">
-          <h2 class="font-semibold text-base">Recent Student Session Logs</h2>
+      <div id="toastBanner" class="hidden px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"></div>
+
+      <div id="notCreatedState" class="py-12 text-center border border-dashed border-gray-300 rounded-xl text-sm text-gray-500">
+        No session created for this date yet. Click <strong>Create Session</strong> to start.
+      </div>
+
+      <div id="attendanceList" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+          <input id="searchInput" type="search" placeholder="Search child name or grade..." class="w-full sm:w-72 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm" />
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span id="countsPill" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700">P: 0 • A: 0 • E: 0</span>
+            <button id="allPresentBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">All Present</button>
+            <button id="allAbsentBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700">All Absent</button>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
-              <tr>
-                <th class="px-4 sm:px-6 py-3">Date</th>
-                <th class="px-4 sm:px-6 py-3">Child</th>
-                <th class="px-4 sm:px-6 py-3 hidden sm:table-cell">Topic</th>
-                <th class="px-4 sm:px-6 py-3 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody id="childHistoryBody" class="divide-y divide-gray-100"></tbody>
-          </table>
-        </div>
+        <div id="rowsContainer" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden"></div>
       </div>
     </section>
 
-    <section id="myAttTab" class="tab-panel hidden space-y-4">
-      <div class="grid grid-cols-3 gap-3 sm:gap-4">
-        <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
-          <p class="text-xs text-gray-500">Attendance</p>
-          <p id="myRate" class="text-2xl sm:text-3xl font-bold text-uandi-red mt-1">0%</p>
-        </div>
-        <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
-          <p class="text-xs text-gray-500">Present</p>
-          <p id="myPresent" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
-        </div>
-        <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
-          <p class="text-xs text-gray-500">Sessions</p>
-          <p id="myTotal" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-gray-200">
-          <h2 class="font-semibold text-base">My Session Log</h2>
-        </div>
-        <div id="myEmptyState" class="p-8 text-center text-sm text-gray-500 hidden">
-          No volunteer attendance sessions recorded yet.
-        </div>
-        <div class="overflow-x-auto">
-          <table id="myLogTable" class="w-full text-left text-sm">
-            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
-              <tr>
-                <th class="px-4 sm:px-6 py-3">Date</th>
-                <th class="px-4 sm:px-6 py-3">Session</th>
-                <th class="px-4 sm:px-6 py-3 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody id="myLogsBody" class="divide-y divide-gray-100"></tbody>
-          </table>
-        </div>
-      </div>
+    <section class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-3">
+      <h2 class="text-base font-bold">My Recent Sessions</h2>
+      <div id="recentSessionsList" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden"></div>
     </section>
 
   </main>
 
   <script type="module">
     import {
-      auth, db, signOut, onAuthStateChanged,
-      doc, getDoc, setDoc, collection, query, where, onSnapshot, serverTimestamp
+      auth, db,
+      onAuthStateChanged, signOut,
+      collection, doc, setDoc, onSnapshot, serverTimestamp
     } from './firebase-config.js';
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const sessionDateInput = document.getElementById('sessionDateInput');
+    sessionDateInput.value = todayStr;
 
     let myEmail = '';
     let allChildren = [];
-    let allChildAtt = [];
-    let myVolAtt = [];
+    let childRecords = [];
     let sessionMeta = {};
     let draftStatus = {};
-    let initializedScope = false;
+    let isDirty = false;
+    let isSubmitting = false;
 
-    const sessionDateInput = document.getElementById('sessionDate');
-    sessionDateInput.value = new Date().toISOString().split('T')[0];
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('border-uandi-red', 'text-uandi-red', 'font-semibold');
-          b.classList.add('border-transparent', 'text-gray-500');
-        });
-        btn.classList.add('border-uandi-red', 'text-uandi-red', 'font-semibold');
-        btn.classList.remove('border-transparent', 'text-gray-500');
-
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById(btn.dataset.tab).classList.remove('hidden');
-      });
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await signOut(auth);
-      window.location.href = 'index.html';
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = 'index.html';
-        return;
-      }
-
-      myEmail = user.email.toLowerCase();
-      const userSnap = await getDoc(doc(db, 'users', myEmail));
-
-      if (!userSnap.exists()) {
-        await signOut(auth);
-        window.location.href = 'index.html';
-        return;
-      }
-
-      const profile = userSnap.data();
-      document.getElementById('volName').textContent = profile.name || user.displayName || 'Volunteer';
-
-      if (profile.role === 'admin') {
-        document.getElementById('adminLink').classList.remove('hidden');
-      }
-
-      bindRealtimeData();
-    });
-
-    function bindRealtimeData() {
-      onSnapshot(collection(db, 'children'), (snap) => {
-        allChildren = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
-        const mineCount = allChildren.filter(c => c.volunteerEmail === myEmail).length;
-        document.getElementById('volSubline').textContent = `Paired Students: ${mineCount} • Center Total: ${allChildren.length}`;
-
-        if (!initializedScope) {
-          initializedScope = true;
-          if (mineCount === 0) {
-            document.getElementById('childScopeSelect').value = 'all';
-            document.getElementById('summaryScopeSelect').value = 'all';
-          }
-        }
-
-        syncDateView();
-        renderChildViewTables();
-      });
-
-      onSnapshot(collection(db, 'child_attendance'), (snap) => {
-        allChildAtt = snap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
-        syncDateView();
-        renderChildViewTables();
-      });
-
-      onSnapshot(collection(db, 'attendance_records'), (snap) => {
-        sessionMeta = {};
-        snap.docs.forEach(d => { sessionMeta[d.id] = d.data(); });
-        syncDateView();
-      });
-
-      const volQ = query(collection(db, 'attendance'), where('email', '==', myEmail));
-      onSnapshot(volQ, (snap) => {
-        myVolAtt = snap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
-        renderMyVolStats();
-      });
-    }
-
-    function badgeClass(status) {
-      if (status === 'Present') return 'bg-green-50 text-green-700';
-      if (status === 'Absent') return 'bg-red-50 text-uandi-red';
-      return 'bg-amber-50 text-amber-700';
-    }
+    const STATUSES = ['Present', 'Absent', 'Excused'];
 
     function showToast(msg) {
-      const el = document.getElementById('saveToast');
+      const el = document.getElementById('toastBanner');
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3000);
-    }
-
-    function renderMyVolStats() {
-      const total = myVolAtt.length;
-      const present = myVolAtt.filter(l => l.status === 'Present').length;
-      const rate = total > 0 ? Math.round((present / total) * 100) : 0;
-
-      document.getElementById('myRateTop').textContent = `${rate}%`;
-      document.getElementById('myRate').textContent = `${rate}%`;
-      document.getElementById('myPresent').textContent = present;
-      document.getElementById('myTotal').textContent = total;
-
-      const tbody = document.getElementById('myLogsBody');
-      tbody.innerHTML = '';
-
-      if (total === 0) {
-        document.getElementById('myEmptyState').classList.remove('hidden');
-        document.getElementById('myLogTable').classList.add('hidden');
-        return;
-      }
-
-      document.getElementById('myEmptyState').classList.add('hidden');
-      document.getElementById('myLogTable').classList.remove('hidden');
-
-      myVolAtt.forEach(item => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="px-4 sm:px-6 py-3.5 whitespace-nowrap font-medium">${item.date}</td>
-          <td class="px-4 sm:px-6 py-3.5 text-gray-600">${item.topic || 'Regular Class'}</td>
-          <td class="px-4 sm:px-6 py-3.5 text-right">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass(item.status)}">${item.status}</span>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+      setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
     function getScopedChildren(scope) {
-      if (scope === 'mine') {
-        return allChildren.filter(c => c.volunteerEmail === myEmail);
+      if (scope === 'all') return allChildren;
+      return allChildren.filter(c => (c.volunteerEmail || '').toLowerCase() === myEmail);
+    }
+
+    function renderRows() {
+      const scope = document.getElementById('childScopeSelect').value;
+      const targets = getScopedChildren(scope);
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = targets.filter(c =>
+        (c.name || '').toLowerCase().includes(q) || (c.grade || '').toLowerCase().includes(q)
+      );
+
+      let p = 0, a = 0, e = 0;
+      targets.forEach(c => {
+        const s = draftStatus[c.id] || 'Present';
+        if (s === 'Present') p++;
+        else if (s === 'Absent') a++;
+        else e++;
+      });
+      document.getElementById('countsPill').textContent = `P: ${p} • A: ${a} • E: ${e}`;
+      document.getElementById('dirtyBadge').classList.toggle('hidden', !isDirty);
+
+      const container = document.getElementById('rowsContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="p-4 text-sm text-gray-500 bg-white">No children match this view.</div>';
+        return;
       }
-      return allChildren;
+
+      container.innerHTML = filtered.map(c => {
+        const cur = draftStatus[c.id] || 'Present';
+        return `
+          <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">${c.name} <span class="text-xs font-normal text-gray-500">${c.grade ? `(${c.grade})` : ''}</span></p>
+              <p class="text-xs text-gray-500 truncate">Mentor: ${c.volunteerName || 'Unassigned'}</p>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              ${STATUSES.map(st => {
+                const active = cur === st;
+                const cls = st === 'Present'
+                  ? (active ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-emerald-50')
+                  : st === 'Absent'
+                    ? (active ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-red-50')
+                    : (active ? 'bg-amber-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-amber-50');
+                return `<button type="button" data-status-id="${c.id}" data-val="${st}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${cls}">${st}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-status-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draftStatus[btn.dataset.statusId] = btn.dataset.val;
+          isDirty = true;
+          renderRows();
+        });
+      });
     }
 
     function syncDateView() {
+      if (isSubmitting) return;
       const date = sessionDateInput.value;
       const meta = sessionMeta[`child_${date}`];
-      const existingRows = allChildAtt.filter(r => r.date === date);
+      const existingRows = childRecords.filter(r => r.date === date);
       const isCreated = Boolean(meta) || existingRows.length > 0;
 
-      const badge = document.getElementById('recordStatusBadge');
+      const badge = document.getElementById('recordBadge');
       const createBtn = document.getElementById('createRecordBtn');
       const submitBtn = document.getElementById('submitRecordBtn');
       const emptyBox = document.getElementById('notCreatedState');
-      const listBox = document.getElementById('markChildList');
+      const listBox = document.getElementById('attendanceList');
 
       if (!isCreated) {
         badge.textContent = 'Not Created';
-        badge.className = 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
         createBtn.classList.remove('hidden');
         submitBtn.classList.add('hidden');
         emptyBox.classList.remove('hidden');
         listBox.classList.add('hidden');
+        isDirty = false;
+        document.getElementById('dirtyBadge').classList.add('hidden');
         return;
       }
 
-      if (meta && meta.topic) {
+      if (meta && meta.topic && !isDirty) {
         document.getElementById('sessionTopic').value = meta.topic;
       }
 
       const isSubmitted = (meta && meta.status === 'submitted') || (!meta && existingRows.length > 0);
       badge.textContent = isSubmitted ? 'Submitted' : 'Draft Created';
       badge.className = isSubmitted
-        ? 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800'
-        : 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        ? 'px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800'
+        : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
 
       createBtn.classList.add('hidden');
       submitBtn.classList.remove('hidden');
@@ -393,81 +237,88 @@
 
       allChildren.forEach(c => {
         const rec = existingRows.find(r => r.childId === c.id);
-        if (rec) {
+        if (rec && !isDirty) {
           draftStatus[c.id] = rec.status;
         } else if (!draftStatus[c.id]) {
-          draftStatus[c.id] = 'Present';
+          draftStatus[c.id] = rec ? rec.status : 'Present';
         }
       });
 
-      renderMarkChildList();
+      renderRows();
+    }
+
+    function renderRecentSessions() {
+      const entries = Object.values(sessionMeta)
+        .filter(m => m.type === 'children')
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .slice(0, 8);
+      const box = document.getElementById('recentSessionsList');
+      if (!entries.length) {
+        box.innerHTML = '<div class="p-4 text-sm text-gray-500">No recent sessions.</div>';
+        return;
+      }
+      box.innerHTML = entries.map(e => `
+        <div class="p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">${e.date}</p>
+            <p class="text-xs text-gray-500">${e.topic || 'Regular Class'} • ${e.status || 'draft'}</p>
+          </div>
+          <button data-open-date="${e.date}" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-medium hover:bg-gray-50">Open</button>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-open-date]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sessionDateInput.value = btn.dataset.openDate;
+          isDirty = false;
+          draftStatus = {};
+          syncDateView();
+        });
+      });
     }
 
     sessionDateInput.addEventListener('change', () => {
+      isDirty = false;
       draftStatus = {};
       syncDateView();
     });
-    document.getElementById('childScopeSelect').addEventListener('change', renderMarkChildList);
+
+    document.getElementById('childScopeSelect').addEventListener('change', renderRows);
+    document.getElementById('searchInput').addEventListener('input', renderRows);
+
+    document.getElementById('allPresentBtn').addEventListener('click', () => {
+      getScopedChildren(document.getElementById('childScopeSelect').value).forEach(c => { draftStatus[c.id] = 'Present'; });
+      isDirty = true;
+      renderRows();
+    });
+
+    document.getElementById('allAbsentBtn').addEventListener('click', () => {
+      getScopedChildren(document.getElementById('childScopeSelect').value).forEach(c => { draftStatus[c.id] = 'Absent'; });
+      isDirty = true;
+      renderRows();
+    });
+
+    document.getElementById('copyLastTopicBtn').addEventListener('click', () => {
+      const latest = Object.values(sessionMeta)
+        .filter(m => m.type === 'children' && m.topic)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+      if (latest) {
+        document.getElementById('sessionTopic').value = latest.topic;
+        isDirty = true;
+        document.getElementById('dirtyBadge').classList.remove('hidden');
+      }
+    });
 
     document.getElementById('createRecordBtn').addEventListener('click', async () => {
       const date = sessionDateInput.value;
       const topic = document.getElementById('sessionTopic').value.trim() || 'Regular Class';
       if (!date) return;
-
+      allChildren.forEach(c => { draftStatus[c.id] = 'Present'; });
       await setDoc(doc(db, 'attendance_records', `child_${date}`), {
-        type: 'children',
-        date,
-        topic,
-        status: 'draft',
-        createdBy: myEmail,
-        createdAt: serverTimestamp()
-      });
-      showToast(`Children roster created for ${date}. Mark attendance and click Submit.`);
+        type: 'children', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
+      }, { merge: true });
+      showToast(`Session created for ${date}.`);
     });
-
-    function renderMarkChildList() {
-      const scope = document.getElementById('childScopeSelect').value;
-      const list = getScopedChildren(scope);
-      const container = document.getElementById('markChildList');
-      container.innerHTML = '';
-
-      if (list.length === 0) {
-        container.innerHTML = '<p class="col-span-full py-6 text-sm text-gray-500 text-center">No children in this view. Switch scope to "All Center Children" or ask an Admin to pair students.</p>';
-        return;
-      }
-
-      list.forEach(c => {
-        const status = draftStatus[c.id] || 'Present';
-        const card = document.createElement('div');
-        card.className = 'p-3.5 sm:p-4 rounded-xl border border-red-100 bg-red-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-        card.innerHTML = `
-          <div class="min-w-0">
-            <p class="font-semibold text-sm text-gray-900 truncate">${c.name} <span class="text-xs font-normal text-gray-500">(${c.grade || 'Student'})</span></p>
-            <p class="text-xs text-gray-500 truncate">Mentor: ${c.volunteerName || 'Unassigned'}</p>
-          </div>
-          <div role="group" aria-label="Attendance for ${c.name}" class="grid grid-cols-3 sm:inline-flex rounded-lg border border-gray-200 p-0.5 bg-white">
-            ${['Present', 'Absent', 'Excused'].map(opt => `
-              <button type="button" aria-pressed="${status === opt}" data-id="${c.id}" data-status="${opt}"
-                class="status-pill min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-md transition ${
-                  status === opt
-                    ? (opt === 'Present' ? 'bg-green-600 text-white' : opt === 'Absent' ? 'bg-uandi-red text-white' : 'bg-amber-500 text-white')
-                    : 'text-gray-600 hover:text-gray-900'
-                }">
-                ${opt}
-              </button>
-            `).join('')}
-          </div>
-        `;
-        container.appendChild(card);
-      });
-
-      document.querySelectorAll('.status-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          draftStatus[btn.dataset.id] = btn.dataset.status;
-          renderMarkChildList();
-        });
-      });
-    }
 
     document.getElementById('submitRecordBtn').addEventListener('click', async () => {
       const date = sessionDateInput.value;
@@ -476,82 +327,97 @@
       const targets = getScopedChildren(scope);
       if (!date || targets.length === 0) return;
 
+      const statusesToSave = { ...draftStatus };
       const btn = document.getElementById('submitRecordBtn');
+      isSubmitting = true;
       btn.disabled = true;
       btn.textContent = 'Submitting...';
 
-      for (const c of targets) {
-        await setDoc(doc(db, 'child_attendance', `${date}_${c.id}`), {
-          date,
-          topic,
-          childId: c.id,
-          childName: c.name,
-          grade: c.grade || '',
-          volunteerEmail: c.volunteerEmail || '',
-          volunteerName: c.volunteerName || 'Unassigned',
-          status: draftStatus[c.id] || 'Present',
-          markedBy: myEmail,
-          updatedAt: serverTimestamp()
-        });
+      try {
+        await Promise.all([
+          ...targets.map(c =>
+            setDoc(doc(db, 'child_attendance', `${date}_${c.id}`), {
+              date,
+              topic,
+              childId: c.id,
+              childName: c.name,
+              grade: c.grade || '',
+              volunteerEmail: c.volunteerEmail || '',
+              volunteerName: c.volunteerName || 'Unassigned',
+              status: statusesToSave[c.id] || 'Present',
+              markedBy: myEmail,
+              updatedAt: serverTimestamp()
+            })
+          ),
+          setDoc(doc(db, 'attendance_records', `child_${date}`), {
+            type: 'children',
+            date,
+            topic,
+            status: 'submitted',
+            submittedBy: myEmail,
+            submittedAt: serverTimestamp()
+          }, { merge: true })
+        ]);
+        isDirty = false;
+        showToast(`Attendance submitted for ${targets.length} ${targets.length === 1 ? 'child' : 'children'} on ${date}.`);
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+        syncDateView();
       }
-
-      await setDoc(doc(db, 'attendance_records', `child_${date}`), {
-        type: 'children',
-        date,
-        topic,
-        status: 'submitted',
-        submittedBy: myEmail,
-        submittedAt: serverTimestamp()
-      }, { merge: true });
-
-      btn.disabled = false;
-      showToast(`Attendance submitted for ${targets.length} ${targets.length === 1 ? 'child' : 'children'} on ${date}.`);
     });
 
-    document.getElementById('summaryScopeSelect').addEventListener('change', renderChildViewTables);
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const date = sessionDateInput.value;
+      const rows = childRecords.filter(r => r.date === date).map(r => [r.date, r.topic, r.childName, r.grade, r.volunteerName, r.status]);
+      const escape = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [['Date', 'Topic', 'Child', 'Grade', 'Mentor', 'Status'].map(escape).join(','), ...rows.map(r => r.map(escape).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `children_attendance_${date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
-    function renderChildViewTables() {
-      const scope = document.getElementById('summaryScopeSelect').value;
-      const scopedChildren = getScopedChildren(scope);
-      const scopedIds = new Set(scopedChildren.map(c => c.id));
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.href = 'index.html';
+    });
 
-      const summaryBody = document.getElementById('childSummaryBody');
-      summaryBody.innerHTML = '';
+    window.addEventListener('beforeunload', e => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
 
-      scopedChildren.forEach(c => {
-        const recs = allChildAtt.filter(r => r.childId === c.id);
-        const present = recs.filter(r => r.status === 'Present').length;
-        const pct = recs.length > 0 ? Math.round((present / recs.length) * 100) : 0;
+    onAuthStateChanged(auth, user => {
+      if (!user || !user.email) {
+        window.location.href = 'index.html';
+        return;
+      }
+      myEmail = user.email.toLowerCase();
+      document.getElementById('volBadge').textContent = myEmail;
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="px-4 sm:px-6 py-3 font-medium">${c.name}</td>
-          <td class="px-4 sm:px-6 py-3 text-gray-600">${c.grade || '-'}</td>
-          <td class="px-4 sm:px-6 py-3 text-gray-600 hidden sm:table-cell">${c.volunteerName || 'Unassigned'}</td>
-          <td class="px-4 sm:px-6 py-3 text-gray-600">${present}/${recs.length}</td>
-          <td class="px-4 sm:px-6 py-3 text-right font-semibold text-uandi-red">${pct}%</td>
-        `;
-        summaryBody.appendChild(tr);
+      onSnapshot(collection(db, 'children'), snap => {
+        allChildren = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        syncDateView();
       });
 
-      const historyBody = document.getElementById('childHistoryBody');
-      historyBody.innerHTML = '';
-      allChildAtt
-        .filter(r => scope === 'all' || scopedIds.has(r.childId))
-        .slice(0, 60)
-        .forEach(r => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="px-4 sm:px-6 py-3 whitespace-nowrap font-medium">${r.date}</td>
-            <td class="px-4 sm:px-6 py-3">${r.childName}</td>
-            <td class="px-4 sm:px-6 py-3 text-gray-600 hidden sm:table-cell">${r.topic || 'Regular Class'}</td>
-            <td class="px-4 sm:px-6 py-3 text-right">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass(r.status)}">${r.status}</span>
-            </td>
-          `;
-          historyBody.appendChild(tr);
-        });
-    }
+      onSnapshot(collection(db, 'child_attendance'), snap => {
+        childRecords = snap.docs.map(d => d.data());
+        syncDateView();
+      });
+
+      onSnapshot(collection(db, 'attendance_records'), snap => {
+        sessionMeta = {};
+        snap.docs.forEach(d => { sessionMeta[d.id] = d.data(); });
+        renderRecentSessions();
+        syncDateView();
+      });
+    });
   </script>
 </body>
 </html>
