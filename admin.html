@@ -21,8 +21,8 @@
 </head>
 <body class="bg-uandi-light text-uandi-dark font-sans antialiased min-h-screen flex flex-col">
 
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-20 w-full">
+    <div class="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <img src="uandi.png" alt="U&I Logo" class="h-8 w-auto object-contain shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
         <div class="hidden w-8 h-8 rounded bg-uandi-red text-white font-bold items-center justify-center text-sm shrink-0">U&I</div>
@@ -32,164 +32,198 @@
         </div>
       </div>
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <a href="volunteer.html" class="text-xs sm:text-sm text-gray-600 hover:text-uandi-dark font-medium px-2 py-1">Volunteer View</a>
-        <button id="logoutBtn" class="text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md font-medium transition">
+        <a href="volunteer.html" class="min-h-[40px] inline-flex items-center text-xs sm:text-sm text-gray-600 hover:text-uandi-dark font-medium px-2.5 py-1.5 rounded-md">
+          Volunteer View
+        </a>
+        <button id="logoutBtn" class="min-h-[40px] text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 px-3.5 py-1.5 rounded-md font-medium transition">
           Sign Out
         </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-10 py-5 sm:py-7 space-y-6">
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Volunteers</p>
-        <p id="statTotalUsers" class="text-2xl font-bold mt-1">0</p>
+    <!-- KPI STRIP -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+        <p class="text-xs font-medium text-gray-500">Volunteers</p>
+        <p id="statTotalUsers" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Children Enrolled</p>
-        <p id="statTotalChildren" class="text-2xl font-bold mt-1">0</p>
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+        <p class="text-xs font-medium text-gray-500">Children Enrolled</p>
+        <p id="statTotalChildren" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Volunteer Avg</p>
-        <p id="statVolRate" class="text-2xl font-bold text-uandi-red mt-1">0%</p>
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 border-l-4 border-l-gray-800">
+        <p class="text-xs font-medium text-gray-500">Volunteer Avg</p>
+        <p id="statVolRate" class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">0%</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Children Avg</p>
-        <p id="statChildRate" class="text-2xl font-bold text-uandi-red mt-1">0%</p>
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200 border-l-4 border-l-uandi-red">
+        <p class="text-xs font-medium text-gray-500">Children Avg</p>
+        <p id="statChildRate" class="text-2xl sm:text-3xl font-bold text-uandi-red mt-1">0%</p>
       </div>
     </div>
 
-    <div class="flex border-b border-gray-200 gap-5 sm:gap-7 overflow-x-auto">
-      <button data-tab="volAttendanceTab" class="tab-btn pb-3 text-sm font-semibold border-b-2 border-uandi-red text-uandi-red whitespace-nowrap">
+    <!-- NAVIGATION TABS -->
+    <nav aria-label="Admin sections" class="flex border-b border-gray-200 gap-4 sm:gap-7 overflow-x-auto">
+      <button data-tab="volAttendanceTab" class="tab-btn min-h-[44px] pb-3 text-sm font-semibold border-b-2 border-gray-900 text-gray-900 whitespace-nowrap">
         Volunteer Attendance
       </button>
-      <button data-tab="childAttendanceTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+      <button data-tab="childAttendanceTab" class="tab-btn min-h-[44px] pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
         Children Attendance
       </button>
-      <button data-tab="childrenManageTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+      <button data-tab="childrenManageTab" class="tab-btn min-h-[44px] pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
         Children & Mentors
       </button>
-      <button data-tab="usersTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+      <button data-tab="usersTab" class="tab-btn min-h-[44px] pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
         Volunteers & Roles
       </button>
-      <button data-tab="reportsTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+      <button data-tab="reportsTab" class="tab-btn min-h-[44px] pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
         History & Export
       </button>
-    </div>
+    </nav>
 
-    <!-- TAB 1: VOLUNTEER ATTENDANCE -->
+    <!-- TAB 1: DEDICATED VOLUNTEER ATTENDANCE VIEW -->
     <section id="volAttendanceTab" class="tab-panel space-y-4">
-      <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
-              <input type="date" id="volSessionDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+      <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-gray-900 overflow-hidden">
+        <div class="p-4 sm:p-6 bg-gray-50/70 border-b border-gray-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gray-900 text-white">
+                VOLUNTEER ROSTER
+              </span>
+              <h2 class="text-base sm:text-lg font-bold text-gray-900">Create & Mark Volunteer Attendance</h2>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Session Topic</label>
-              <input type="text" id="volSessionTopic" value="Regular Class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="volRecordBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">
+            <span id="volRecordBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">
               Not Created
             </span>
-            <button id="createVolRecordBtn" class="bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition">
-              Create Attendance Record
-            </button>
-            <button id="submitVolRecordBtn" class="hidden bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
-              Submit Attendance
-            </button>
+          </div>
+
+          <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full xl:max-w-2xl">
+              <div>
+                <label for="volSessionDate" class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
+                <input type="date" id="volSessionDate" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-900" />
+              </div>
+              <div>
+                <label for="volSessionTopic" class="block text-xs font-medium text-gray-600 mb-1">Session Topic</label>
+                <input type="text" id="volSessionTopic" value="Regular Class" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-gray-900" />
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <button id="createVolRecordBtn" class="min-h-[44px] bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
+                Create Volunteer Roster
+              </button>
+              <button id="submitVolRecordBtn" class="hidden min-h-[44px] bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition">
+                Submit Volunteer Attendance
+              </button>
+            </div>
           </div>
         </div>
 
-        <p id="volAttToast" class="text-sm text-green-700 font-medium hidden"></p>
+        <div class="p-4 sm:p-6 space-y-4">
+          <p id="volAttToast" role="status" class="text-sm text-green-700 font-medium hidden"></p>
 
-        <div id="volNotCreatedState" class="py-10 text-center border border-dashed border-gray-200 rounded-lg">
-          <p class="text-sm font-medium text-gray-700">No attendance record created for this date yet.</p>
-          <p class="text-xs text-gray-500 mt-1">Click "Create Attendance Record" to open the volunteer roster for marking.</p>
+          <div id="volNotCreatedState" class="py-12 px-4 text-center border border-dashed border-gray-300 rounded-xl bg-gray-50/50 space-y-2">
+            <p class="text-sm sm:text-base font-semibold text-gray-800">Volunteer attendance record has not been created for this date.</p>
+            <p class="text-xs sm:text-sm text-gray-500 max-w-md mx-auto">
+              Use <strong>Create Volunteer Roster</strong> above to open mentor check-ins separately from student attendance.
+            </p>
+          </div>
+
+          <div id="volAttendanceList" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
         </div>
-
-        <div id="volAttendanceList" class="hidden divide-y divide-gray-100"></div>
       </div>
     </section>
 
-    <!-- TAB 2: CHILDREN ATTENDANCE -->
+    <!-- TAB 2: DEDICATED CHILDREN ATTENDANCE VIEW -->
     <section id="childAttendanceTab" class="tab-panel hidden space-y-4">
-      <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
-              <input type="date" id="childSessionDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+      <div class="bg-white rounded-xl border border-gray-200 border-t-4 border-t-uandi-red overflow-hidden">
+        <div class="p-4 sm:p-6 bg-red-50/40 border-b border-gray-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-uandi-red text-white">
+                CHILDREN ROSTER
+              </span>
+              <h2 class="text-base sm:text-lg font-bold text-gray-900">Create & Mark Children Attendance</h2>
             </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Session Topic</label>
-              <input type="text" id="childSessionTopic" value="Regular Class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Filter by Mentor</label>
-              <select id="adminMentorFilter" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
-                <option value="all">All Children</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="childRecordBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">
+            <span id="childRecordBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">
               Not Created
             </span>
-            <button id="createChildRecordBtn" class="bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition">
-              Create Attendance Record
-            </button>
-            <button id="submitChildRecordBtn" class="hidden bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
-              Submit Attendance
-            </button>
+          </div>
+
+          <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full xl:max-w-4xl">
+              <div>
+                <label for="childSessionDate" class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
+                <input type="date" id="childSessionDate" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+              </div>
+              <div>
+                <label for="childSessionTopic" class="block text-xs font-medium text-gray-600 mb-1">Session Topic</label>
+                <input type="text" id="childSessionTopic" value="Regular Class" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+              </div>
+              <div>
+                <label for="adminMentorFilter" class="block text-xs font-medium text-gray-600 mb-1">Filter by Paired Mentor</label>
+                <select id="adminMentorFilter" class="min-h-[44px] w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red">
+                  <option value="all">All Children</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <button id="createChildRecordBtn" class="min-h-[44px] bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
+                Create Children Roster
+              </button>
+              <button id="submitChildRecordBtn" class="hidden min-h-[44px] bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition">
+                Submit Children Attendance
+              </button>
+            </div>
           </div>
         </div>
 
-        <p id="childAttToast" class="text-sm text-green-700 font-medium hidden"></p>
+        <div class="p-4 sm:p-6 space-y-4">
+          <p id="childAttToast" role="status" class="text-sm text-green-700 font-medium hidden"></p>
 
-        <div id="childNotCreatedState" class="py-10 text-center border border-dashed border-gray-200 rounded-lg">
-          <p class="text-sm font-medium text-gray-700">No student attendance record created for this date yet.</p>
-          <p class="text-xs text-gray-500 mt-1">Click "Create Attendance Record" to open the student roster for marking.</p>
+          <div id="childNotCreatedState" class="py-12 px-4 text-center border border-dashed border-red-200 rounded-xl bg-red-50/20 space-y-2">
+            <p class="text-sm sm:text-base font-semibold text-gray-800">Children attendance record has not been created for this date.</p>
+            <p class="text-xs sm:text-sm text-gray-500 max-w-md mx-auto">
+              Use <strong>Create Children Roster</strong> above to open student attendance with mentor pairings.
+            </p>
+          </div>
+
+          <div id="childAttendanceList" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
         </div>
-
-        <div id="childAttendanceList" class="hidden divide-y divide-gray-100"></div>
       </div>
     </section>
 
-    <!-- TAB 3: CHILDREN & MENTORS MANAGEMENT -->
+    <!-- TAB 3: CHILDREN & MENTORS -->
     <section id="childrenManageTab" class="tab-panel hidden space-y-4">
       <form id="childForm" class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 id="childFormTitle" class="text-sm font-semibold text-uandi-dark">Add New Child</h3>
-          <button type="button" id="cancelEditChildBtn" class="hidden text-xs text-gray-500 hover:text-uandi-dark underline">
+          <h3 id="childFormTitle" class="text-sm sm:text-base font-semibold text-uandi-dark">Add New Child</h3>
+          <button type="button" id="cancelEditChildBtn" class="hidden text-xs sm:text-sm text-gray-500 hover:text-uandi-dark underline">
             Cancel Edit
           </button>
         </div>
         <input type="hidden" id="editChildId" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-4">
-            <label class="block text-xs font-medium text-gray-600 mb-1">Child Full Name</label>
-            <input type="text" id="newChildName" required placeholder="Student Name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            <label for="newChildName" class="block text-xs font-medium text-gray-600 mb-1">Child Full Name</label>
+            <input type="text" id="newChildName" required placeholder="Student Name" class="min-h-[44px] w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-xs font-medium text-gray-600 mb-1">Grade / Level</label>
-            <input type="text" id="newChildGrade" required placeholder="e.g., Grade 5" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            <label for="newChildGrade" class="block text-xs font-medium text-gray-600 mb-1">Grade / Level</label>
+            <input type="text" id="newChildGrade" required placeholder="e.g., Grade 5" class="min-h-[44px] w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-xs font-medium text-gray-600 mb-1">Assigned Volunteer</label>
-            <select id="newChildVolunteer" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
+            <label for="newChildVolunteer" class="block text-xs font-medium text-gray-600 mb-1">Assigned Volunteer</label>
+            <select id="newChildVolunteer" class="min-h-[44px] w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
               <option value="">Unassigned</option>
             </select>
           </div>
           <div class="sm:col-span-2">
-            <button type="submit" id="saveChildSubmitBtn" class="w-full bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+            <button type="submit" id="saveChildSubmitBtn" class="min-h-[44px] w-full bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
               Add Child
             </button>
           </div>
@@ -217,30 +251,30 @@
     <section id="usersTab" class="tab-panel hidden space-y-4">
       <form id="userForm" class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 id="userFormTitle" class="text-sm font-semibold text-uandi-dark">Add New Volunteer</h3>
-          <button type="button" id="cancelEditUserBtn" class="hidden text-xs text-gray-500 hover:text-uandi-dark underline">
+          <h3 id="userFormTitle" class="text-sm sm:text-base font-semibold text-uandi-dark">Add New Volunteer</h3>
+          <button type="button" id="cancelEditUserBtn" class="hidden text-xs sm:text-sm text-gray-500 hover:text-uandi-dark underline">
             Cancel Edit
           </button>
         </div>
         <input type="hidden" id="editUserOriginalEmail" value="" />
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-4">
-            <label class="block text-xs font-medium text-gray-600 mb-1">Volunteer Name</label>
-            <input type="text" id="newUserName" required placeholder="Full Name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            <label for="newUserName" class="block text-xs font-medium text-gray-600 mb-1">Volunteer Name</label>
+            <input type="text" id="newUserName" required placeholder="Full Name" class="min-h-[44px] w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
           </div>
           <div class="sm:col-span-4">
-            <label class="block text-xs font-medium text-gray-600 mb-1">Google Email</label>
-            <input type="email" id="newUserEmail" required placeholder="volunteer@gmail.com" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            <label for="newUserEmail" class="block text-xs font-medium text-gray-600 mb-1">Google Email</label>
+            <input type="email" id="newUserEmail" required placeholder="volunteer@gmail.com" class="min-h-[44px] w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-gray-600 mb-1">Role</label>
-            <select id="newUserRole" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
+            <label for="newUserRole" class="block text-xs font-medium text-gray-600 mb-1">Role</label>
+            <select id="newUserRole" class="min-h-[44px] w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
               <option value="viewer">Volunteer</option>
               <option value="admin">Admin</option>
             </select>
           </div>
           <div class="sm:col-span-2">
-            <button type="submit" id="saveUserSubmitBtn" class="w-full bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+            <button type="submit" id="saveUserSubmitBtn" class="min-h-[44px] w-full bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
               Add Volunteer
             </button>
           </div>
@@ -266,14 +300,14 @@
     </section>
 
     <!-- TAB 5: HISTORY & EXPORT -->
-    <section id="reportsTab" class="tab-panel hidden space-y-6">
+    <section id="reportsTab" class="tab-panel hidden grid grid-cols-1 xl:grid-cols-2 gap-6">
       <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
         <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
           <div>
             <h3 class="font-semibold text-base">Children Attendance Log</h3>
             <p class="text-xs text-gray-500">Submitted student attendance records</p>
           </div>
-          <button id="exportChildCsvBtn" class="bg-uandi-red hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition">
+          <button id="exportChildCsvBtn" class="min-h-[40px] bg-uandi-red hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition">
             Export Children CSV
           </button>
         </div>
@@ -298,7 +332,7 @@
             <h3 class="font-semibold text-base">Volunteer Attendance Log</h3>
             <p class="text-xs text-gray-500">Submitted volunteer check-ins</p>
           </div>
-          <button id="exportVolCsvBtn" class="bg-uandi-dark hover:bg-gray-800 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition">
+          <button id="exportVolCsvBtn" class="min-h-[40px] bg-uandi-dark hover:bg-gray-800 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition">
             Export Volunteers CSV
           </button>
         </div>
@@ -344,10 +378,10 @@
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('border-uandi-red', 'text-uandi-red', 'font-semibold');
+          b.classList.remove('border-gray-900', 'text-gray-900', 'font-semibold');
           b.classList.add('border-transparent', 'text-gray-500');
         });
-        btn.classList.add('border-uandi-red', 'text-uandi-red', 'font-semibold');
+        btn.classList.add('border-gray-900', 'text-gray-900', 'font-semibold');
         btn.classList.remove('border-transparent', 'text-gray-500');
 
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -455,7 +489,7 @@
       setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
-    // --- VOLUNTEER ATTENDANCE: CREATE -> MARK -> SUBMIT ---
+    // --- VOLUNTEER ATTENDANCE ---
     function syncVolDateView() {
       const date = volDateInput.value;
       const meta = sessionMeta[`vol_${date}`];
@@ -470,7 +504,7 @@
 
       if (!isCreated) {
         badge.textContent = 'Not Created';
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600';
+        badge.className = 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
         createBtn.classList.remove('hidden');
         submitBtn.classList.add('hidden');
         emptyBox.classList.remove('hidden');
@@ -485,12 +519,12 @@
       const isSubmitted = (meta && meta.status === 'submitted') || (!meta && existingRows.length > 0);
       badge.textContent = isSubmitted ? 'Submitted' : 'Draft Created';
       badge.className = isSubmitted
-        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700'
-        : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700';
+        ? 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800'
+        : 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
 
       createBtn.classList.add('hidden');
       submitBtn.classList.remove('hidden');
-      submitBtn.textContent = isSubmitted ? 'Update & Re-Submit' : 'Submit Attendance';
+      submitBtn.textContent = isSubmitted ? 'Update & Re-Submit' : 'Submit Volunteer Attendance';
       emptyBox.classList.add('hidden');
       listBox.classList.remove('hidden');
 
@@ -524,7 +558,7 @@
         createdBy: myEmail,
         createdAt: serverTimestamp()
       });
-      showToast('volAttToast', `Attendance record created for ${date}. Mark statuses below and click Submit.`);
+      showToast('volAttToast', `Volunteer roster created for ${date}. Mark check-ins and click Submit.`);
     });
 
     function renderVolAttendanceList() {
@@ -533,27 +567,27 @@
 
       currentUsers.forEach(u => {
         const status = volDraftStatus[u.email] || 'Present';
-        const row = document.createElement('div');
-        row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
-        row.innerHTML = `
+        const card = document.createElement('div');
+        card.className = 'p-3.5 sm:p-4 rounded-xl border border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        card.innerHTML = `
           <div class="min-w-0">
-            <p class="font-medium text-sm text-uandi-dark truncate">${u.name || 'Volunteer'}</p>
+            <p class="font-semibold text-sm text-gray-900 truncate">${u.name || 'Volunteer'}</p>
             <p class="hidden sm:block text-xs text-gray-500 truncate">${u.email}</p>
           </div>
-          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 self-start sm:self-auto">
+          <div role="group" aria-label="Volunteer attendance for ${u.name || u.email}" class="grid grid-cols-3 sm:inline-flex rounded-lg border border-gray-200 p-0.5 bg-white">
             ${['Present', 'Absent', 'Excused'].map(opt => `
-              <button type="button" data-email="${u.email}" data-status="${opt}"
-                class="vol-pill px-3 py-1.5 text-xs font-medium rounded-md transition ${
+              <button type="button" aria-pressed="${status === opt}" data-email="${u.email}" data-status="${opt}"
+                class="vol-pill min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-md transition ${
                   status === opt
                     ? (opt === 'Present' ? 'bg-green-600 text-white' : opt === 'Absent' ? 'bg-uandi-red text-white' : 'bg-amber-500 text-white')
-                    : 'text-gray-600 hover:text-uandi-dark'
+                    : 'text-gray-600 hover:text-gray-900'
                 }">
                 ${opt}
               </button>
             `).join('')}
           </div>
         `;
-        container.appendChild(row);
+        container.appendChild(card);
       });
 
       document.querySelectorAll('.vol-pill').forEach(btn => {
@@ -598,7 +632,7 @@
       showToast('volAttToast', `Volunteer attendance submitted for ${date}.`);
     });
 
-    // --- CHILDREN ATTENDANCE: CREATE -> MARK -> SUBMIT ---
+    // --- CHILDREN ATTENDANCE ---
     function syncChildDateView() {
       const date = childDateInput.value;
       const meta = sessionMeta[`child_${date}`];
@@ -613,7 +647,7 @@
 
       if (!isCreated) {
         badge.textContent = 'Not Created';
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600';
+        badge.className = 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
         createBtn.classList.remove('hidden');
         submitBtn.classList.add('hidden');
         emptyBox.classList.remove('hidden');
@@ -628,12 +662,12 @@
       const isSubmitted = (meta && meta.status === 'submitted') || (!meta && existingRows.length > 0);
       badge.textContent = isSubmitted ? 'Submitted' : 'Draft Created';
       badge.className = isSubmitted
-        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700'
-        : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700';
+        ? 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800'
+        : 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
 
       createBtn.classList.add('hidden');
       submitBtn.classList.remove('hidden');
-      submitBtn.textContent = isSubmitted ? 'Update & Re-Submit' : 'Submit Attendance';
+      submitBtn.textContent = isSubmitted ? 'Update & Re-Submit' : 'Submit Children Attendance';
       emptyBox.classList.add('hidden');
       listBox.classList.remove('hidden');
 
@@ -668,7 +702,7 @@
         createdBy: myEmail,
         createdAt: serverTimestamp()
       });
-      showToast('childAttToast', `Student attendance record created for ${date}. Mark statuses below and click Submit.`);
+      showToast('childAttToast', `Children roster created for ${date}. Mark check-ins and click Submit.`);
     });
 
     function renderChildAttendanceList() {
@@ -683,33 +717,33 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = '<p class="py-6 text-sm text-gray-500 text-center">No children match this filter.</p>';
+        container.innerHTML = '<p class="col-span-full py-6 text-sm text-gray-500 text-center">No children match this filter.</p>';
         return;
       }
 
       filtered.forEach(c => {
         const status = childDraftStatus[c.id] || 'Present';
-        const row = document.createElement('div');
-        row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
-        row.innerHTML = `
+        const card = document.createElement('div');
+        card.className = 'p-3.5 sm:p-4 rounded-xl border border-red-100 bg-red-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        card.innerHTML = `
           <div class="min-w-0">
-            <p class="font-medium text-sm text-uandi-dark truncate">${c.name} <span class="text-xs font-normal text-gray-500">(${c.grade || 'Student'})</span></p>
+            <p class="font-semibold text-sm text-gray-900 truncate">${c.name} <span class="text-xs font-normal text-gray-500">(${c.grade || 'Student'})</span></p>
             <p class="text-xs text-gray-500 truncate">Mentor: ${c.volunteerName || 'Unassigned'}</p>
           </div>
-          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 self-start sm:self-auto">
+          <div role="group" aria-label="Attendance for ${c.name}" class="grid grid-cols-3 sm:inline-flex rounded-lg border border-gray-200 p-0.5 bg-white">
             ${['Present', 'Absent', 'Excused'].map(opt => `
-              <button type="button" data-id="${c.id}" data-status="${opt}"
-                class="child-pill px-3 py-1.5 text-xs font-medium rounded-md transition ${
+              <button type="button" aria-pressed="${status === opt}" data-id="${c.id}" data-status="${opt}"
+                class="child-pill min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-md transition ${
                   status === opt
                     ? (opt === 'Present' ? 'bg-green-600 text-white' : opt === 'Absent' ? 'bg-uandi-red text-white' : 'bg-amber-500 text-white')
-                    : 'text-gray-600 hover:text-uandi-dark'
+                    : 'text-gray-600 hover:text-gray-900'
                 }">
                 ${opt}
               </button>
             `).join('')}
           </div>
         `;
-        container.appendChild(row);
+        container.appendChild(card);
       });
 
       document.querySelectorAll('.child-pill').forEach(btn => {
@@ -820,15 +854,15 @@
           <td class="px-4 py-3 font-medium">${c.name}</td>
           <td class="px-4 py-3 text-gray-600">${c.grade || '-'}</td>
           <td class="px-4 py-3">
-            <select data-id="${c.id}" class="assign-vol-select border border-gray-200 rounded px-2 py-1 text-xs bg-white max-w-[140px] sm:max-w-none">
+            <select data-id="${c.id}" aria-label="Mentor for ${c.name}" class="assign-vol-select min-h-[36px] border border-gray-200 rounded px-2 py-1 text-xs bg-white max-w-[140px] sm:max-w-none">
               ${optionsHtml}
             </select>
           </td>
           <td class="px-4 py-3 text-right whitespace-nowrap space-x-3">
-            <button data-id="${c.id}" class="edit-child-btn text-xs text-uandi-dark hover:underline font-medium">
+            <button data-id="${c.id}" class="edit-child-btn min-h-[36px] px-2 text-xs text-uandi-dark hover:underline font-medium">
               Edit
             </button>
-            <button data-id="${c.id}" class="delete-child-btn text-xs text-red-600 hover:underline font-medium">
+            <button data-id="${c.id}" class="delete-child-btn min-h-[36px] px-2 text-xs text-red-600 hover:underline font-medium">
               Remove
             </button>
           </td>
@@ -923,16 +957,16 @@
           <td class="px-4 py-3 text-gray-600 hidden sm:table-cell">${u.email}</td>
           <td class="px-4 py-3 text-xs text-gray-600">${pairedCount}</td>
           <td class="px-4 py-3">
-            <select data-email="${u.email}" class="role-select border border-gray-200 rounded px-2 py-1 text-xs bg-white">
+            <select data-email="${u.email}" aria-label="Role for ${u.name || u.email}" class="role-select min-h-[36px] border border-gray-200 rounded px-2 py-1 text-xs bg-white">
               <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Volunteer</option>
               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
             </select>
           </td>
           <td class="px-4 py-3 text-right whitespace-nowrap space-x-3">
-            <button data-email="${u.email}" class="edit-user-btn text-xs text-uandi-dark hover:underline font-medium">
+            <button data-email="${u.email}" class="edit-user-btn min-h-[36px] px-2 text-xs text-uandi-dark hover:underline font-medium">
               Edit
             </button>
-            <button data-email="${u.email}" class="delete-user-btn text-xs text-red-600 hover:underline font-medium">
+            <button data-email="${u.email}" class="delete-user-btn min-h-[36px] px-2 text-xs text-red-600 hover:underline font-medium">
               Remove
             </button>
           </td>
