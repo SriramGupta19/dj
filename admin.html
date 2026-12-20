@@ -806,7 +806,7 @@
       const emptyBox = document.getElementById('volNotCreatedState');
       const closedBox = document.getElementById('volClosedSubmittedState');
       const listBox = document.getElementById('volAttendanceList');
-
+      document.getElementById('volDirtyBadge').classList.toggle('hidden', !volDirty);
       if (!isCreated) {
         badge.textContent = 'Not Created';
         badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
@@ -927,7 +927,7 @@
       const emptyBox = document.getElementById('childNotCreatedState');
       const closedBox = document.getElementById('childClosedSubmittedState');
       const listBox = document.getElementById('childAttendanceList');
-
+      document.getElementById('childDirtyBadge').classList.toggle('hidden', !childDirty);
       if (!isCreated) {
         badge.textContent = 'Not Created';
         badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
@@ -1321,6 +1321,7 @@
           }, { merge: true })
         ]);
         volDirty = false;
+        document.getElementById('volDirtyBadge').classList.add('hidden');
         volReopenedDates.delete(date);
         saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
         showToast('volAttToast', `Volunteer attendance submitted for ${date}.`);
@@ -1360,6 +1361,7 @@
           }, { merge: true })
         ]);
         childDirty = false;
+        document.getElementById('childDirtyBadge').classList.add('hidden');
         childReopenedDates.delete(date);
         saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
         showToast('childAttToast', `Children attendance submitted for ${date}.`);
