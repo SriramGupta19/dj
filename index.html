@@ -45,77 +45,37 @@
     </div>
   </header>
 
-  <main class="flex-1 w-full dot-grid flex flex-col justify-between">
-    <div class="flex-1 w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+  <main class="flex-1 w-full dot-grid flex items-center">
+    <div class="w-full px-4 sm:px-8 lg:px-16 py-10 sm:py-16 space-y-6 sm:space-y-8">
 
-      <div class="lg:col-span-7 space-y-5 sm:space-y-7">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200/80 text-uandi-red text-xs font-semibold tracking-wider uppercase">
-          U&I DJF Center &bull; 2026-27
-        </div>
-
-        <h1 class="text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-uandi-dark leading-[1.08]">
-          Every hour volunteered shapes a <span class="text-uandi-red">child's future.</span>
-        </h1>
-
-        <p class="text-base sm:text-xl text-gray-600 max-w-2xl leading-relaxed">
-          Fast session check-ins and attendance tracking for U&I DJF volunteers and students.
-        </p>
-
-        <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <button id="googleLoginBtn" class="min-h-[54px] inline-flex items-center justify-center gap-3.5 bg-uandi-red hover:bg-red-700 active:scale-[0.99] text-white font-semibold text-base px-8 py-4 rounded-xl shadow-lg shadow-red-600/20 transition">
-            <svg class="w-5 h-5 bg-white rounded-full p-0.5 shrink-0" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-          <span class="text-xs sm:text-sm text-gray-500 text-center sm:text-left">
-            Registered U&I Google accounts only
-          </span>
-        </div>
-
-        <p id="statusMsg" role="alert" class="text-sm text-red-600 font-medium hidden"></p>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200/80 text-uandi-red text-xs font-semibold tracking-wider uppercase">
+        U&I DJF Center &bull; 2026-27
       </div>
 
-      <div class="lg:col-span-5">
-        <div class="bg-uandi-dark text-white rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-            <div>
-              <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Live Roster Flow</p>
-              <h2 class="text-lg sm:text-xl font-bold mt-0.5">U&I RollCall</h2>
-            </div>
-            <span class="px-2.5 py-1 rounded-md bg-uandi-red text-white text-xs font-bold">DJF</span>
-          </div>
+      <h1 class="text-4xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight text-uandi-dark leading-[1.08] max-w-4xl">
+        Every hour volunteered shapes a <span class="text-uandi-red">child's future.</span>
+      </h1>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3.5">
-            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-3.5">
-              <div class="w-9 h-9 rounded-lg bg-uandi-red/15 text-uandi-red font-bold flex items-center justify-center text-sm shrink-0">01</div>
-              <div>
-                <p class="font-semibold text-sm">Create Session Roster</p>
-                <p class="text-xs text-slate-400">Open dated logs for volunteers & kids</p>
-              </div>
-            </div>
+      <p class="text-base sm:text-xl text-gray-600 max-w-2xl leading-relaxed">
+        Fast session check-ins and attendance tracking for U&I DJF volunteers and students.
+      </p>
 
-            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-3.5">
-              <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold flex items-center justify-center text-sm shrink-0">02</div>
-              <div>
-                <p class="font-semibold text-sm">One-Tap Check-In</p>
-                <p class="text-xs text-slate-400">Mark Present, Absent, or Excused fast</p>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-3.5">
-              <div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 font-bold flex items-center justify-center text-sm shrink-0">03</div>
-              <div>
-                <p class="font-semibold text-sm">Instant Sync</p>
-                <p class="text-xs text-slate-400">Live updates across mentor & admin views</p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+        <button id="googleLoginBtn" class="min-h-[54px] inline-flex items-center justify-center gap-3.5 bg-uandi-red hover:bg-red-700 active:scale-[0.99] text-white font-semibold text-base px-8 py-4 rounded-xl shadow-lg shadow-red-600/20 transition">
+          <svg class="w-5 h-5 bg-white rounded-full p-0.5 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <span class="text-xs sm:text-sm text-gray-500 text-center sm:text-left">
+          Registered U&I Google accounts only
+        </span>
       </div>
+
+      <p id="statusMsg" role="alert" class="text-sm text-red-600 font-medium hidden"></p>
 
     </div>
   </main>
