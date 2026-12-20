@@ -276,7 +276,7 @@
                 <th class="py-3 px-4 font-semibold text-center">Excused</th>
                 <th class="py-3 px-4 font-semibold text-center">Applicable</th>
                 <th class="py-3 px-4 font-semibold text-center">Attendance %</th>
-                <th class="py-3 px-4 font-semibold text-right">Eligibility</th>
+                <th class="py-3 px-4 font-semibold text-right">Attendance Status</th>
               </tr>
             </thead>
             <tbody id="statsTableBody" class="divide-y divide-gray-100 bg-white"></tbody>
@@ -583,7 +583,7 @@
 
       tbody.innerHTML = filtered.map(r => {
         const badge = r.state === 'eligible'
-          ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Eligible</span>'
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Above Threshold</span>'
           : r.state === 'below'
             ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Below Threshold</span>'
             : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">No Data</span>';
@@ -1206,7 +1206,7 @@
         r.pct !== null ? `${r.pct}%` : 'N/A',
         r.state === 'eligible' ? 'Eligible' : r.state === 'below' ? 'Below Threshold' : 'No Data'
       ]);
-      downloadCsv(`${group}_attendance_stats.csv`, ['Name', 'Details', 'Present', 'Absent', 'Excused', 'Applicable Sessions', 'Attendance %', 'Eligibility'], rows);
+      downloadCsv(`${group}_attendance_stats.csv`, ['Name', 'Details', 'Present', 'Absent', 'Excused', 'Applicable Sessions', 'Attendance %', 'Attendance Status'], rows);
     });
 
     document.getElementById('volAllPresentBtn').addEventListener('click', () => {
