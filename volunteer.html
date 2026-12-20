@@ -260,6 +260,23 @@
     const sessionDateInput = document.getElementById('sessionDateInput');
     sessionDateInput.value = todayStr;
 
+    const STORAGE_KEY_REOPENED = 'uandi_vol_child_reopened_v1';
+
+    function loadReopenedSet() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_REOPENED) || '[]');
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveReopenedSet(setObj) {
+      try {
+        localStorage.setItem(STORAGE_KEY_REOPENED, JSON.stringify([...setObj]));
+      } catch {}
+    }
+
     let myEmail = '';
     let allUsers = [];
     let allChildren = [];
@@ -269,7 +286,7 @@
     let draftStatus = {};
     let isDirty = false;
     let isSubmitting = false;
-    let closedDates = new Set();
+    let reopenedDates = loadReopenedSet();
 
     const STATUSES = ['Present', 'Absent', 'Excused'];
 
@@ -532,7 +549,8 @@
         }
       });
 
-      if (isSubmitted && closedDates.has(date) && !isDirty) {
+      const shouldShowClosed = isSubmitted && !reopenedDates.has(date) && !isDirty;
+      if (shouldShowClosed) {
         submitBtn.classList.add('hidden');
         closedBox.classList.remove('hidden');
         listBox.classList.add('hidden');
@@ -569,7 +587,8 @@
         btn.addEventListener('click', () => {
           const d = btn.dataset.openDate;
           sessionDateInput.value = d;
-          closedDates.delete(d);
+          reopenedDates.add(d);
+          saveReopenedSet(reopenedDates);
           isDirty = false;
           draftStatus = {};
           syncDateView();
@@ -595,7 +614,9 @@
     });
 
     document.getElementById('reopenBtn').addEventListener('click', () => {
-      closedDates.delete(sessionDateInput.value);
+      const d = sessionDateInput.value;
+      reopenedDates.add(d);
+      saveReopenedSet(reopenedDates);
       syncDateView();
     });
 
@@ -640,7 +661,8 @@
       const date = sessionDateInput.value;
       const topic = document.getElementById('sessionTopic').value.trim() || 'Regular Class';
       if (!date) return;
-      closedDates.delete(date);
+      reopenedDates.add(date);
+      saveReopenedSet(reopenedDates);
       allChildren.forEach(c => { draftStatus[c.id] = 'Present'; });
       await setDoc(doc(db, 'attendance_records', `child_${date}`), {
         type: 'children', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
@@ -657,7 +679,8 @@
         ...rowsForDate.map(r => deleteDoc(doc(db, 'child_attendance', `${date}_${r.childId}`))),
         deleteDoc(doc(db, 'attendance_records', `child_${date}`))
       ]);
-      closedDates.delete(date);
+      reopenedDates.delete(date);
+      saveReopenedSet(reopenedDates);
       isDirty = false;
       draftStatus = {};
       syncDateView();
@@ -693,7 +716,8 @@
           }, { merge: true })
         ]);
         isDirty = false;
-        closedDates.add(date);
+        reopenedDates.delete(date);
+        saveReopenedSet(reopenedDates);
         showToast(`Attendance submitted for ${targets.length} ${targets.length === 1 ? 'child' : 'children'} on ${date}.`);
       } finally {
         isSubmitting = false;
