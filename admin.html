@@ -72,7 +72,8 @@
       <button data-tab="childAttendance" class="tab-btn px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Children Attendance</button>
       <button data-tab="stats" class="tab-btn px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Attendance Stats</button>
       <button data-tab="roster" class="tab-btn px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Volunteers & Children</button>
-      <button data-tab="reports" class="tab-btn col-span-2 sm:col-span-1 px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">History & Export</button>
+      <button data-tab="reports" class="tab-btn px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">History & Export</button>
+      <button data-tab="trail" class="tab-btn px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50">Trail</button>
     </nav>
 
     <section id="tab-volAttendance" class="tab-panel space-y-5">
@@ -365,6 +366,29 @@
       </div>
     </section>
 
+    <section id="tab-trail" class="tab-panel hidden">
+      <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Activity Trail (View Only)</h2>
+            <p class="text-xs text-gray-500">Showing up to the last 150 entries. Logs older than 30 days are auto-deleted.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="trailSearchInput" type="search" placeholder="Search actor, action, details..." class="px-3.5 py-2 rounded-xl border border-gray-300 text-sm w-full sm:w-64" />
+            <select id="trailActionFilter" class="px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white">
+              <option value="all">All Actions</option>
+              <option value="add">Addition</option>
+              <option value="modify">Modification</option>
+              <option value="delete">Deletion</option>
+              <option value="submit">Submission</option>
+              <option value="create">Session Created</option>
+            </select>
+          </div>
+        </div>
+        <div id="trailList" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden"></div>
+      </div>
+    </section>
+
   </main>
 
   <div id="editVolunteerModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
@@ -442,7 +466,8 @@
     import {
       auth, db, SUPER_ADMIN_EMAIL,
       onAuthStateChanged, signOut,
-      collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp
+      collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp,
+      query, orderBy, limit, where, getDocs, Timestamp
     } from './firebase-config.js';
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -453,6 +478,8 @@
 
     const STORAGE_KEY_VOL_REOPENED = 'uandi_admin_vol_reopened_v1';
     const STORAGE_KEY_CHILD_REOPENED = 'uandi_admin_child_reopened_v1';
+    const TRAIL_RETENTION_DAYS = 30;
+    const TRAIL_DISPLAY_LIMIT = 150;
 
     function loadReopenedSet(key) {
       try {
@@ -475,6 +502,9 @@
     let volRecords = [];
     let childRecords = [];
     let sessionMeta = {};
+    let trailEntries = [];
+    let trailUnsub = null;
+    let retentionRan = false;
     let volDraftStatus = {};
     let childDraftStatus = {};
     let volDirty = false;
@@ -495,6 +525,109 @@
 
     function slNoBadge(n) {
       return `<span class="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center shrink-0">${n}</span>`;
+    }
+
+    async function logTrail(category, action, summary) {
+      try {
+        const now = new Date();
+        const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        await setDoc(doc(db, 'audit_trail', id), {
+          id,
+          actor: myEmail || 'unknown',
+          category,
+          action,
+          summary,
+          createdAtIso: now.toISOString(),
+          createdAt: serverTimestamp()
+        });
+      } catch {}
+    }
+
+    async function purgeExpiredTrailLogs() {
+      if (retentionRan) return;
+      retentionRan = true;
+      try {
+        const cutoff = new Date(Date.now() - TRAIL_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+        const snap = await getDocs(
+          query(collection(db, 'audit_trail'), where('createdAt', '<', Timestamp.fromDate(cutoff)))
+        );
+        if (!snap.empty) {
+          await Promise.all(snap.docs.map(d => deleteDoc(doc(db, 'audit_trail', d.id))));
+        }
+      } catch {}
+    }
+
+    function formatTrailTime(entry) {
+      if (entry.createdAt && typeof entry.createdAt.toDate === 'function') {
+        return entry.createdAt.toDate().toLocaleString();
+      }
+      if (entry.createdAtIso) {
+        const d = new Date(entry.createdAtIso);
+        if (!Number.isNaN(d.getTime())) return d.toLocaleString();
+      }
+      return '—';
+    }
+
+    function renderTrail() {
+      const box = document.getElementById('trailList');
+      const q = (document.getElementById('trailSearchInput')?.value || '').trim().toLowerCase();
+      const actionFilter = document.getElementById('trailActionFilter')?.value || 'all';
+      const cutoffMs = Date.now() - TRAIL_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+
+      const sorted = [...trailEntries]
+        .filter(e => {
+          const t = e.createdAt?.toMillis ? e.createdAt.toMillis() : Date.parse(e.createdAtIso || 0) || 0;
+          return t >= cutoffMs;
+        })
+        .sort((a, b) => {
+          const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.parse(a.createdAtIso || 0) || 0;
+          const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.parse(b.createdAtIso || 0) || 0;
+          return tb - ta;
+        })
+        .slice(0, TRAIL_DISPLAY_LIMIT);
+
+      const filtered = sorted.filter(e => {
+        const matchAction = actionFilter === 'all' || e.action === actionFilter;
+        const matchQ = !q ||
+          (e.actor || '').toLowerCase().includes(q) ||
+          (e.action || '').toLowerCase().includes(q) ||
+          (e.category || '').toLowerCase().includes(q) ||
+          (e.summary || '').toLowerCase().includes(q);
+        return matchAction && matchQ;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="p-4 text-sm text-gray-500">No trail entries in the last 30 days.</div>';
+        return;
+      }
+
+      const actionStyles = {
+        add: 'bg-emerald-100 text-emerald-800',
+        modify: 'bg-amber-100 text-amber-800',
+        delete: 'bg-red-100 text-red-800',
+        submit: 'bg-blue-100 text-blue-800',
+        create: 'bg-slate-200 text-slate-800'
+      };
+
+      box.innerHTML = filtered.map((e, idx) => {
+        const badgeCls = actionStyles[e.action] || 'bg-gray-100 text-gray-700';
+        return `
+          <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              ${slNoBadge(idx + 1)}
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${badgeCls}">${e.action || 'event'}</span>
+                  <span class="text-xs font-semibold text-gray-500 uppercase">${e.category || 'system'}</span>
+                  <span class="text-xs font-semibold text-uandi-dark truncate">${e.actor || 'unknown'}</span>
+                </div>
+                <p class="text-sm text-gray-800 mt-0.5 break-words">${e.summary || ''}</p>
+              </div>
+            </div>
+            <span class="text-xs text-gray-400 shrink-0">${formatTrailTime(e)}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function showToast(id, msg, isError = false) {
@@ -779,8 +912,10 @@
 
       box.querySelectorAll('[data-del-vol]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          if (!confirm(`Remove volunteer ${btn.dataset.delVol}?`)) return;
-          await deleteDoc(doc(db, 'users', btn.dataset.delVol));
+          const email = btn.dataset.delVol;
+          if (!confirm(`Remove volunteer ${email}?`)) return;
+          await deleteDoc(doc(db, 'users', email));
+          await logTrail('volunteer', 'delete', `Removed volunteer ${email}`);
         });
       });
     }
@@ -824,17 +959,23 @@
         sel.addEventListener('change', async () => {
           const email = sel.value;
           const vol = currentUsers.find(u => u.email === email);
+          const mentorName = vol ? (vol.name || vol.email) : 'Unassigned';
+          const child = currentChildren.find(ch => ch.id === sel.dataset.assignChild);
           await setDoc(doc(db, 'children', sel.dataset.assignChild), {
             volunteerEmail: email,
-            volunteerName: vol ? (vol.name || vol.email) : 'Unassigned'
+            volunteerName: mentorName
           }, { merge: true });
+          await logTrail('child', 'modify', `Assigned mentor ${mentorName} to child ${child?.name || sel.dataset.assignChild}`);
         });
       });
 
       box.querySelectorAll('[data-del-child]').forEach(btn => {
         btn.addEventListener('click', async () => {
+          const id = btn.dataset.delChild;
+          const child = currentChildren.find(ch => ch.id === id);
           if (!confirm('Delete this child from the roster?')) return;
-          await deleteDoc(doc(db, 'children', btn.dataset.delChild));
+          await deleteDoc(doc(db, 'children', id));
+          await logTrail('child', 'delete', `Deleted child ${child?.name || id}`);
         });
       });
     }
@@ -1253,6 +1394,7 @@
         ...rowsForDate.map(r => deleteDoc(doc(db, 'attendance', `${date}_${r.email}`))),
         deleteDoc(doc(db, 'attendance_records', `vol_${date}`))
       ]);
+      await logTrail('attendance', 'delete', `Deleted volunteer attendance session for ${date}`);
       volReopenedDates.delete(date);
       saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
       if (volDateInput.value === date) {
@@ -1269,6 +1411,7 @@
         ...rowsForDate.map(r => deleteDoc(doc(db, 'child_attendance', `${date}_${r.childId}`))),
         deleteDoc(doc(db, 'attendance_records', `child_${date}`))
       ]);
+      await logTrail('attendance', 'delete', `Deleted children attendance session for ${date}`);
       childReopenedDates.delete(date);
       saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
       if (childDateInput.value === date) {
@@ -1284,12 +1427,12 @@
       document.getElementById(`tab-${tabId}`).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => {
         const active = b.dataset.tab === tabId;
-        const spanCol = b.dataset.tab === 'reports' ? 'col-span-2 sm:col-span-1 ' : '';
         b.className = active
-          ? `tab-btn ${spanCol}px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-uandi-red text-white`
-          : `tab-btn ${spanCol}px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50`;
+          ? 'tab-btn px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-uandi-red text-white'
+          : 'tab-btn px-3 py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center truncate bg-white border border-gray-200 text-gray-700 hover:bg-gray-50';
       });
       if (tabId === 'stats') renderStatsPage();
+      if (tabId === 'trail') renderTrail();
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1353,6 +1496,8 @@
     document.getElementById('volRosterSortSelect').addEventListener('change', renderVolunteerRoster);
     document.getElementById('childRosterSortSelect').addEventListener('change', renderChildrenRoster);
     document.getElementById('historySortSelect').addEventListener('change', renderHistory);
+    document.getElementById('trailSearchInput').addEventListener('input', renderTrail);
+    document.getElementById('trailActionFilter').addEventListener('change', renderTrail);
 
     document.getElementById('statsGroupSelect').addEventListener('change', renderStatsPage);
     document.getElementById('eligibilityThresholdInput').addEventListener('input', renderStatsPage);
@@ -1425,6 +1570,7 @@
       await setDoc(doc(db, 'attendance_records', `vol_${date}`), {
         type: 'volunteer', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
       }, { merge: true });
+      await logTrail('attendance', 'create', `Created volunteer session for ${date} (${topic})`);
       showToast('volAttToast', `Volunteer session created for ${date}.`);
     });
 
@@ -1438,6 +1584,7 @@
       await setDoc(doc(db, 'attendance_records', `child_${date}`), {
         type: 'children', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
       }, { merge: true });
+      await logTrail('attendance', 'create', `Created children session for ${date} (${topic})`);
       showToast('childAttToast', `Children session created for ${date}.`);
     });
 
@@ -1480,6 +1627,7 @@
             submittedBy: myEmail, submittedAt: serverTimestamp()
           }, { merge: true })
         ]);
+        await logTrail('attendance', 'submit', `Submitted volunteer attendance for ${date} (${currentUsers.length} volunteers, topic: ${topic})`);
         volDirty = false;
         document.getElementById('volDirtyBadge').classList.add('hidden');
         volReopenedDates.delete(date);
@@ -1520,6 +1668,7 @@
             submittedBy: myEmail, submittedAt: serverTimestamp()
           }, { merge: true })
         ]);
+        await logTrail('attendance', 'submit', `Submitted children attendance for ${date} (${targets.length} children, topic: ${topic})`);
         childDirty = false;
         document.getElementById('childDirtyBadge').classList.add('hidden');
         childReopenedDates.delete(date);
@@ -1540,6 +1689,7 @@
       const role = document.getElementById('volRoleSelect').value === 'admin' ? 'admin' : 'volunteer';
       if (!email) return;
       await setDoc(doc(db, 'users', email), { email, name, role, addedAt: serverTimestamp() }, { merge: true });
+      await logTrail('volunteer', 'add', `Added volunteer ${name || email} (${email}, role: ${role})`);
       e.target.reset();
     });
 
@@ -1552,9 +1702,11 @@
       if (activeVolField === 'name') {
         const name = document.getElementById('editVolName').value.trim();
         await setDoc(doc(db, 'users', oldEmail), { name, updatedAt: serverTimestamp() }, { merge: true });
+        await logTrail('volunteer', 'modify', `Updated volunteer name for ${oldEmail} to "${name}"`);
       } else if (activeVolField === 'role') {
         const role = document.getElementById('editVolRole').value === 'admin' ? 'admin' : 'volunteer';
         await setDoc(doc(db, 'users', oldEmail), { role, updatedAt: serverTimestamp() }, { merge: true });
+        await logTrail('volunteer', 'modify', `Updated volunteer role for ${oldEmail} to "${role}"`);
       } else if (activeVolField === 'email') {
         const newEmail = document.getElementById('editVolEmail').value.trim().toLowerCase();
         if (!newEmail || newEmail === oldEmail) {
@@ -1584,6 +1736,7 @@
         if (oldEmail !== SUPER_ADMIN_EMAIL.toLowerCase()) {
           await deleteDoc(doc(db, 'users', oldEmail));
         }
+        await logTrail('volunteer', 'modify', `Changed volunteer email from ${oldEmail} to ${newEmail}`);
       }
       closeEditVolunteerModal();
     });
@@ -1607,6 +1760,7 @@
         volunteerName: vol ? (vol.name || vol.email) : 'Unassigned',
         createdAt: serverTimestamp()
       });
+      await logTrail('child', 'add', `Added child ${name}${grade ? ` (Grade ${grade})` : ''}`);
       e.target.reset();
     });
 
@@ -1618,17 +1772,21 @@
       if (activeChildField === 'name') {
         const name = document.getElementById('editChildName').value.trim();
         await setDoc(doc(db, 'children', id), { name, updatedAt: serverTimestamp() }, { merge: true });
+        await logTrail('child', 'modify', `Updated child name (${id}) to "${name}"`);
       } else if (activeChildField === 'grade') {
         const grade = document.getElementById('editChildGrade').value.trim();
         await setDoc(doc(db, 'children', id), { grade, updatedAt: serverTimestamp() }, { merge: true });
+        await logTrail('child', 'modify', `Updated child grade (${id}) to "${grade}"`);
       } else if (activeChildField === 'mentor') {
         const volunteerEmail = document.getElementById('editChildMentor').value;
         const vol = currentUsers.find(u => u.email === volunteerEmail);
+        const mentorName = vol ? (vol.name || vol.email) : 'Unassigned';
         await setDoc(doc(db, 'children', id), {
           volunteerEmail,
-          volunteerName: vol ? (vol.name || vol.email) : 'Unassigned',
+          volunteerName: mentorName,
           updatedAt: serverTimestamp()
         }, { merge: true });
+        await logTrail('child', 'modify', `Updated child mentor (${id}) to "${mentorName}"`);
       }
       closeEditChildModal();
     });
@@ -1662,6 +1820,7 @@
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (trailUnsub) trailUnsub();
       await signOut(auth);
       window.location.href = 'index.html';
     });
@@ -1690,6 +1849,26 @@
         if (me && me.name) {
           document.getElementById('welcomeHeading').textContent = `Welcome, ${me.name}`;
         }
+
+        const isAdmin = myEmail === SUPER_ADMIN_EMAIL.toLowerCase() || me?.role === 'admin';
+        const trailBtn = document.querySelector('[data-tab="trail"]');
+        if (trailBtn) trailBtn.classList.toggle('hidden', !isAdmin);
+
+        if (isAdmin && !trailUnsub) {
+          const cutoff = new Date(Date.now() - TRAIL_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+          const trailQuery = query(
+            collection(db, 'audit_trail'),
+            where('createdAt', '>=', Timestamp.fromDate(cutoff)),
+            orderBy('createdAt', 'desc'),
+            limit(TRAIL_DISPLAY_LIMIT)
+          );
+          trailUnsub = onSnapshot(trailQuery, snap => {
+            trailEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderTrail();
+          });
+          purgeExpiredTrailLogs();
+        }
+
         syncMentorSelects();
         renderVolunteerRoster();
         renderChildrenRoster();
