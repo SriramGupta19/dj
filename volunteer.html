@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Attendance — U&I Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            uandi: { red: '#E63946', dark: '#111827', light: '#F9FAFB' }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-uandi-light text-uandi-dark font-sans antialiased min-h-screen flex flex-col">
+
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded bg-uandi-red text-white font-bold flex items-center justify-center text-sm">U&I</div>
+        <span class="font-semibold text-base">Volunteer Dashboard</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a id="adminLink" href="admin.html" class="hidden text-xs sm:text-sm text-uandi-red font-medium hover:underline">
+          Admin Console
+        </a>
+        <button id="logoutBtn" class="text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md font-medium transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <div class="bg-white p-5 sm:p-6 rounded-xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Welcome Back</p>
+        <h1 id="volName" class="text-xl sm:text-2xl font-bold mt-0.5">Volunteer</h1>
+        <p id="volEmail" class="text-xs text-gray-500 mt-0.5"></p>
+      </div>
+      <span id="roleBadge" class="self-start sm:self-center px-3 py-1 text-xs font-semibold rounded-full bg-red-50 text-uandi-red capitalize">
+        Viewer
+      </span>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+        <p class="text-xs text-gray-500">Attendance</p>
+        <p id="myRate" class="text-2xl sm:text-3xl font-bold text-uandi-red mt-1">0%</p>
+      </div>
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+        <p class="text-xs text-gray-500">Present</p>
+        <p id="myPresent" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+        <p class="text-xs text-gray-500">Total Sessions</p>
+        <p id="myTotal" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-200">
+        <h2 class="font-semibold text-base">My Session Log</h2>
+      </div>
+      <div id="emptyState" class="p-8 text-center text-sm text-gray-500 hidden">
+        No attendance sessions recorded yet.
+      </div>
+      <div class="overflow-x-auto">
+        <table id="logTable" class="w-full text-left text-sm">
+          <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+            <tr>
+              <th class="px-5 py-3">Date</th>
+              <th class="px-5 py-3">Session</th>
+              <th class="px-5 py-3 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="myLogsBody" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script type="module">
+    import {
+      auth, db, signOut, onAuthStateChanged,
+      doc, getDoc, collection, getDocs, query, where
+    } from './firebase-config.js';
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.href = 'index.html';
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const email = user.email.toLowerCase();
+      const userSnap = await getDoc(doc(db, 'users', email));
+
+      if (!userSnap.exists()) {
+        await signOut(auth);
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const profile = userSnap.data();
+      document.getElementById('volName').textContent = profile.name || user.displayName || 'Volunteer';
+      document.getElementById('volEmail').textContent = email;
+      document.getElementById('roleBadge').textContent = profile.role;
+
+      if (profile.role === 'admin') {
+        document.getElementById('adminLink').classList.remove('hidden');
+      }
+
+      const q = query(collection(db, 'attendance'), where('email', '==', email));
+      const snap = await getDocs(q);
+      const logs = snap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
+
+      const total = logs.length;
+      const present = logs.filter(l => l.status === 'Present').length;
+      const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      document.getElementById('myRate').textContent = `${rate}%`;
+      document.getElementById('myPresent').textContent = present;
+      document.getElementById('myTotal').textContent = total;
+
+      if (total === 0) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        document.getElementById('logTable').classList.add('hidden');
+        return;
+      }
+
+      const tbody = document.getElementById('myLogsBody');
+      logs.forEach(item => {
+        const badge = item.status === 'Present'
+          ? 'bg-green-50 text-green-700'
+          : item.status === 'Absent'
+          ? 'bg-red-50 text-uandi-red'
+          : 'bg-amber-50 text-amber-700';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-5 py-3.5 whitespace-nowrap font-medium">${item.date}</td>
+          <td class="px-5 py-3.5 text-gray-600">${item.topic || 'Regular Class'}</td>
+          <td class="px-5 py-3.5 text-right">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badge}">${item.status}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+  </script>
+</body>
+</html>
