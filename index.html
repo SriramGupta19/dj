@@ -26,38 +26,51 @@
       background-size: 22px 22px;
     }
 
-    @keyframes rollPulse {
-      0%, 100% { opacity: 0.25; transform: scale(0.96); }
-      50% { opacity: 0.95; transform: scale(1.06); }
+    @keyframes slowOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
-    @keyframes sweepLine {
-      0% { stroke-dashoffset: 340; opacity: 0.15; }
-      45% { stroke-dashoffset: 0; opacity: 0.85; }
-      100% { stroke-dashoffset: -340; opacity: 0.15; }
+    @keyframes counterOrbit {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
     }
 
-    @keyframes cardDrift {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    @keyframes swatchShift {
+      0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+      50% { transform: translate(8px, -10px) rotate(-2deg); }
     }
 
-    .roll-dot-a { animation: rollPulse 3.6s ease-in-out infinite; }
-    .roll-dot-b { animation: rollPulse 3.6s ease-in-out 0.9s infinite; }
-    .roll-dot-c { animation: rollPulse 3.6s ease-in-out 1.8s infinite; }
-    .roll-dot-d { animation: rollPulse 3.6s ease-in-out 2.7s infinite; }
-
-    .roll-trace {
-      stroke-dasharray: 95 245;
-      animation: sweepLine 7.5s linear infinite;
+    @keyframes barBreath {
+      0%, 100% { stroke-dashoffset: 0; }
+      50% { stroke-dashoffset: 38; }
     }
 
-    .roll-card-float {
-      animation: cardDrift 6.5s ease-in-out infinite;
+    .graphic-orbit-slow {
+      transform-origin: 220px 220px;
+      animation: slowOrbit 44s linear infinite;
+    }
+
+    .graphic-orbit-rev {
+      transform-origin: 220px 220px;
+      animation: counterOrbit 32s linear infinite;
+    }
+
+    .graphic-swatch {
+      transform-origin: 220px 220px;
+      animation: swatchShift 9s ease-in-out infinite;
+    }
+
+    .graphic-arc {
+      stroke-dasharray: 260 420;
+      animation: barBreath 11s ease-in-out infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .roll-dot-a, .roll-dot-b, .roll-dot-c, .roll-dot-d, .roll-trace, .roll-card-float {
+      .graphic-orbit-slow,
+      .graphic-orbit-rev,
+      .graphic-swatch,
+      .graphic-arc {
         animation: none;
       }
     }
@@ -81,10 +94,10 @@
     </div>
   </header>
 
-  <main class="flex-1 w-full dot-grid flex items-center">
-    <div class="w-full px-4 sm:px-8 lg:px-16 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+  <main class="flex-1 w-full dot-grid flex items-center relative overflow-hidden">
+    <div class="w-full px-4 sm:px-8 lg:px-16 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
-      <div class="lg:col-span-7 space-y-6 sm:space-y-8">
+      <div class="lg:col-span-7 space-y-6 sm:space-y-8 relative z-10">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200/80 text-uandi-red text-xs font-semibold tracking-wider uppercase">
           U&I DJF Center &bull; 2026-27
         </div>
@@ -112,46 +125,45 @@
         <p id="statusMsg" role="alert" class="text-sm text-red-600 font-medium hidden"></p>
       </div>
 
-      <div class="hidden lg:flex lg:col-span-5 justify-end items-center select-none pointer-events-none" aria-hidden="true">
-        <div class="roll-card-float relative w-full max-w-md rounded-2xl bg-white/85 backdrop-blur border border-gray-200/90 shadow-sm p-6">
-          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-4">
-            <span>Session Cadence</span>
-            <span class="text-uandi-red">RollCall</span>
-          </div>
+      <div class="hidden lg:flex lg:col-span-5 justify-center items-center select-none pointer-events-none" aria-hidden="true">
+        <svg viewBox="0 0 440 440" class="w-full max-w-[430px] h-auto overflow-visible">
+          <defs>
+            <pattern id="diagHatch" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#E63946" stroke-opacity="0.16" stroke-width="2" />
+            </pattern>
+          </defs>
 
-          <svg viewBox="0 0 360 190" class="w-full h-auto overflow-visible">
-            <line x1="28" y1="36" x2="332" y2="36" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 6" />
-            <line x1="28" y1="80" x2="332" y2="80" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 6" />
-            <line x1="28" y1="124" x2="332" y2="124" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 6" />
-            <line x1="28" y1="168" x2="332" y2="168" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 6" />
+          <g class="graphic-orbit-slow">
+            <circle cx="220" cy="220" r="176" fill="none" stroke="#0F172A" stroke-opacity="0.11" stroke-width="1.5" stroke-dasharray="6 10" />
+            <circle cx="220" cy="44" r="5" fill="#E63946" />
+            <rect x="388" y="214" width="12" height="12" rx="2" fill="#0F172A" fill-opacity="0.7" />
+          </g>
 
-            <path
-              class="roll-trace"
-              d="M 48 36 L 145 36 L 176 80 L 268 80 L 298 124 L 322 124"
+          <g class="graphic-orbit-rev">
+            <circle
+              class="graphic-arc"
+              cx="220"
+              cy="220"
+              r="134"
               fill="none"
               stroke="#E63946"
-              stroke-width="2"
+              stroke-opacity="0.38"
+              stroke-width="2.5"
               stroke-linecap="round"
             />
+            <circle cx="86" cy="220" r="4" fill="#0F172A" fill-opacity="0.45" />
+          </g>
 
-            <circle class="roll-dot-a" cx="48" cy="36" r="6" fill="#E63946" />
-            <rect x="70" y="31" width="128" height="10" rx="5" fill="#F1F5F9" />
+          <g class="graphic-swatch">
+            <rect x="116" y="106" width="176" height="228" rx="28" fill="url(#diagHatch)" stroke="#E63946" stroke-opacity="0.22" stroke-width="1.5" />
+            <rect x="164" y="146" width="152" height="152" rx="34" fill="#0F172A" fill-opacity="0.92" />
+            <path d="M 212 222 L 234 244 L 274 196" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="144" cy="306" r="34" fill="#E63946" fill-opacity="0.9" />
+          </g>
 
-            <circle class="roll-dot-b" cx="110" cy="80" r="6" fill="#0F172A" />
-            <rect x="132" y="75" width="154" height="10" rx="5" fill="#F1F5F9" />
-
-            <circle class="roll-dot-c" cx="76" cy="124" r="6" fill="#E63946" />
-            <rect x="98" y="119" width="112" height="10" rx="5" fill="#F1F5F9" />
-
-            <circle class="roll-dot-d" cx="144" cy="168" r="6" fill="#94A3B8" />
-            <rect x="166" y="163" width="138" height="10" rx="5" fill="#F1F5F9" />
-          </svg>
-
-          <div class="mt-4 pt-3.5 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-            <span>Check-in stream</span>
-            <span class="font-medium text-uandi-dark">Synced</span>
-          </div>
-        </div>
+          <line x1="68" y1="364" x2="152" y2="364" stroke="#0F172A" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round" />
+          <circle cx="348" cy="112" r="14" fill="none" stroke="#E63946" stroke-opacity="0.35" stroke-width="2" />
+        </svg>
       </div>
 
     </div>
