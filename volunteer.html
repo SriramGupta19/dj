@@ -70,58 +70,64 @@
     </nav>
 
     <section id="tab-attendance" class="tab-panel space-y-6">
-      <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h2 class="text-lg font-bold">Children's Attendance</h2>
-              <span id="recordBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">Not Created</span>
-              <span id="dirtyBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Unsaved Edits</span>
-            </div>
-            <p class="text-xs text-gray-500">Mark your assigned children or all center children, submit, update, or delete the day's record.</p>
+      <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h2 class="text-lg font-bold">Children's Attendance</h2>
+            <span id="recordBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">Not Created</span>
+            <span id="dirtyBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Unsaved</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="createRecordBtn" class="px-4 py-2.5 rounded-xl bg-uandi-dark text-white text-sm font-semibold hover:bg-slate-800 transition">Create Session</button>
-            <button id="submitRecordBtn" class="hidden px-5 py-2.5 rounded-xl bg-uandi-red text-white text-sm font-semibold hover:bg-red-700 transition">Submit Attendance</button>
-            <button id="deleteDayBtn" class="hidden px-4 py-2.5 rounded-xl border border-red-300 text-red-600 text-sm font-semibold hover:bg-red-50 transition">Delete Day</button>
-            <button id="exportCsvBtn" class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium hover:bg-gray-50 transition">Export CSV</button>
+            <button id="createRecordBtn" class="px-4 py-2 rounded-xl bg-uandi-dark text-white text-sm font-semibold hover:bg-slate-800 transition">Create Session</button>
+            <button id="submitRecordBtn" class="hidden px-4 py-2 rounded-xl bg-uandi-red text-white text-sm font-semibold hover:bg-red-700 transition">Submit</button>
+            <button id="deleteDayBtn" class="hidden px-3.5 py-2 rounded-xl border border-red-300 text-red-600 text-sm font-semibold hover:bg-red-50 transition">Delete Day</button>
+            <button id="exportCsvBtn" class="px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-medium hover:bg-gray-50 transition">CSV</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Session Date</label>
-            <input id="sessionDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Date</label>
+            <input id="sessionDateInput" type="date" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Roster Scope</label>
-            <select id="childScopeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Scope</label>
+            <select id="childScopeSelect" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm bg-white">
               <option value="mine">My Assigned Children</option>
               <option value="all">All Center Children</option>
             </select>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-gray-600">Session Topic</label>
-              <button id="copyLastTopicBtn" type="button" class="text-xs text-uandi-red font-medium hover:underline">Use Last Topic</button>
+              <label class="block text-xs font-semibold text-gray-600">Topic</label>
+              <button id="copyLastTopicBtn" type="button" class="text-xs text-uandi-red font-medium hover:underline">Last Topic</button>
             </div>
-            <input id="sessionTopic" type="text" placeholder="e.g., Reading & Phonics" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+            <input id="sessionTopic" type="text" placeholder="e.g., Reading & Phonics" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
           </div>
         </div>
 
         <div id="toastBanner" class="hidden px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium"></div>
 
-        <div id="notCreatedState" class="py-12 text-center border border-dashed border-gray-300 rounded-xl text-sm text-gray-500">
-          No session created for this date yet. Click <strong>Create Session</strong> to begin.
+        <div id="notCreatedState" class="py-8 text-center border border-dashed border-gray-300 rounded-xl text-sm text-gray-500">
+          No session for this date. Click <strong>Create Session</strong>.
         </div>
 
-        <div id="attendanceList" class="hidden space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
-            <input id="searchInput" type="search" placeholder="Search child name or grade..." class="w-full sm:w-72 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm" />
+        <div id="closedSubmittedState" class="hidden py-6 px-4 text-center border border-emerald-200 bg-emerald-50/50 rounded-xl space-y-2">
+          <p class="text-sm font-semibold text-emerald-900">Attendance submitted and closed for this date.</p>
+          <button id="reopenBtn" type="button" class="px-4 py-1.5 rounded-lg border border-emerald-600 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition">Edit Attendance</button>
+        </div>
+
+        <div id="attendanceList" class="hidden space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
+            <input id="searchInput" type="search" placeholder="Search child..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-sm" />
             <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span id="countsPill" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700">P: 0 • A: 0 • E: 0</span>
-              <button id="allPresentBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">All Present</button>
-              <button id="allAbsentBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700">All Absent</button>
+              <div id="countsPill" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 flex items-center gap-2">
+                <span><strong class="text-emerald-600">P</strong>: 0</span>
+                <span><strong class="text-red-600">A</strong>: 0</span>
+                <span><strong class="text-amber-500">E</strong>: 0</span>
+              </div>
+              <button id="allPresentBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">All P</button>
+              <button id="allAbsentBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700">All A</button>
             </div>
           </div>
           <div id="rowsContainer" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden"></div>
@@ -131,7 +137,7 @@
       <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold">Recent Children Sessions</h3>
-          <span class="text-xs text-gray-500">Open a session to review or update</span>
+          <span class="text-xs text-gray-500">Click to open</span>
         </div>
         <div id="recentSessionsList" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden"></div>
       </div>
@@ -263,6 +269,7 @@
     let draftStatus = {};
     let isDirty = false;
     let isSubmitting = false;
+    let closedDates = new Set();
 
     const STATUSES = ['Present', 'Absent', 'Excused'];
 
@@ -381,12 +388,7 @@
         return {
           name: c.name,
           detail: `${c.grade ? `Grade ${c.grade} • ` : ''}${c.volunteerName || 'Unassigned'}`,
-          present,
-          absent,
-          excused,
-          applicable,
-          pct,
-          state
+          present, absent, excused, applicable, pct, state
         };
       });
     }
@@ -434,7 +436,10 @@
         else if (s === 'Absent') a++;
         else e++;
       });
-      document.getElementById('countsPill').textContent = `P: ${p} • A: ${a} • E: ${e}`;
+      document.getElementById('countsPill').innerHTML =
+        `<span><strong class="text-emerald-600">P</strong>: ${p}</span>` +
+        `<span><strong class="text-red-600">A</strong>: ${a}</span>` +
+        `<span><strong class="text-amber-500">E</strong>: ${e}</span>`;
       document.getElementById('dirtyBadge').classList.toggle('hidden', !isDirty);
 
       const container = document.getElementById('rowsContainer');
@@ -487,6 +492,7 @@
       const submitBtn = document.getElementById('submitRecordBtn');
       const deleteBtn = document.getElementById('deleteDayBtn');
       const emptyBox = document.getElementById('notCreatedState');
+      const closedBox = document.getElementById('closedSubmittedState');
       const listBox = document.getElementById('attendanceList');
 
       if (!isCreated) {
@@ -496,6 +502,7 @@
         submitBtn.classList.add('hidden');
         deleteBtn.classList.add('hidden');
         emptyBox.classList.remove('hidden');
+        closedBox.classList.add('hidden');
         listBox.classList.add('hidden');
         isDirty = false;
         document.getElementById('dirtyBadge').classList.add('hidden');
@@ -507,17 +514,14 @@
       }
 
       const isSubmitted = (meta && meta.status === 'submitted') || (!meta && existingRows.length > 0);
-      badge.textContent = isSubmitted ? 'Submitted' : 'Draft Created';
+      badge.textContent = isSubmitted ? 'Submitted' : 'Draft';
       badge.className = isSubmitted
         ? 'px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800'
         : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
 
       createBtn.classList.add('hidden');
-      submitBtn.classList.remove('hidden');
       deleteBtn.classList.remove('hidden');
-      submitBtn.textContent = isSubmitted ? 'Update & Re-Submit' : 'Submit Attendance';
       emptyBox.classList.add('hidden');
-      listBox.classList.remove('hidden');
 
       allChildren.forEach(c => {
         const rec = existingRows.find(r => r.childId === c.id);
@@ -528,7 +532,17 @@
         }
       });
 
-      renderRows();
+      if (isSubmitted && closedDates.has(date) && !isDirty) {
+        submitBtn.classList.add('hidden');
+        closedBox.classList.remove('hidden');
+        listBox.classList.add('hidden');
+      } else {
+        submitBtn.classList.remove('hidden');
+        submitBtn.textContent = isSubmitted ? 'Update & Submit' : 'Submit';
+        closedBox.classList.add('hidden');
+        listBox.classList.remove('hidden');
+        renderRows();
+      }
     }
 
     function renderRecentSessions() {
@@ -547,13 +561,15 @@
             <p class="text-sm font-semibold">${e.date}</p>
             <p class="text-xs text-gray-500 truncate">${e.topic || 'Regular Class'} • ${e.status || 'draft'}</p>
           </div>
-          <button data-open-date="${e.date}" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-medium hover:bg-gray-50 shrink-0">Open Session</button>
+          <button data-open-date="${e.date}" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-medium hover:bg-gray-50 shrink-0">Open</button>
         </div>
       `).join('');
 
       box.querySelectorAll('[data-open-date]').forEach(btn => {
         btn.addEventListener('click', () => {
-          sessionDateInput.value = btn.dataset.openDate;
+          const d = btn.dataset.openDate;
+          sessionDateInput.value = d;
+          closedDates.delete(d);
           isDirty = false;
           draftStatus = {};
           syncDateView();
@@ -576,6 +592,11 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('reopenBtn').addEventListener('click', () => {
+      closedDates.delete(sessionDateInput.value);
+      syncDateView();
     });
 
     sessionDateInput.addEventListener('change', () => {
@@ -619,6 +640,7 @@
       const date = sessionDateInput.value;
       const topic = document.getElementById('sessionTopic').value.trim() || 'Regular Class';
       if (!date) return;
+      closedDates.delete(date);
       allChildren.forEach(c => { draftStatus[c.id] = 'Present'; });
       await setDoc(doc(db, 'attendance_records', `child_${date}`), {
         type: 'children', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
@@ -635,6 +657,7 @@
         ...rowsForDate.map(r => deleteDoc(doc(db, 'child_attendance', `${date}_${r.childId}`))),
         deleteDoc(doc(db, 'attendance_records', `child_${date}`))
       ]);
+      closedDates.delete(date);
       isDirty = false;
       draftStatus = {};
       syncDateView();
@@ -658,28 +681,19 @@
         await Promise.all([
           ...targets.map(c =>
             setDoc(doc(db, 'child_attendance', `${date}_${c.id}`), {
-              date,
-              topic,
-              childId: c.id,
-              childName: c.name,
-              grade: c.grade || '',
-              volunteerEmail: c.volunteerEmail || '',
-              volunteerName: c.volunteerName || 'Unassigned',
+              date, topic, childId: c.id, childName: c.name, grade: c.grade || '',
+              volunteerEmail: c.volunteerEmail || '', volunteerName: c.volunteerName || 'Unassigned',
               status: statusesToSave[c.id] || 'Present',
-              markedBy: myEmail,
-              updatedAt: serverTimestamp()
+              markedBy: myEmail, updatedAt: serverTimestamp()
             })
           ),
           setDoc(doc(db, 'attendance_records', `child_${date}`), {
-            type: 'children',
-            date,
-            topic,
-            status: 'submitted',
-            submittedBy: myEmail,
-            submittedAt: serverTimestamp()
+            type: 'children', date, topic, status: 'submitted',
+            submittedBy: myEmail, submittedAt: serverTimestamp()
           }, { merge: true })
         ]);
         isDirty = false;
+        closedDates.add(date);
         showToast(`Attendance submitted for ${targets.length} ${targets.length === 1 ? 'child' : 'children'} on ${date}.`);
       } finally {
         isSubmitting = false;
@@ -701,12 +715,7 @@
 
     document.getElementById('exportStatsCsvBtn').addEventListener('click', () => {
       const rows = computeChildStats().map(r => [
-        r.name,
-        r.detail,
-        r.present,
-        r.absent,
-        r.excused,
-        r.applicable,
+        r.name, r.detail, r.present, r.absent, r.excused, r.applicable,
         r.pct !== null ? `${r.pct}%` : 'N/A',
         r.state === 'eligible' ? 'Eligible' : r.state === 'below' ? 'Below Threshold' : 'No Data'
       ]);
