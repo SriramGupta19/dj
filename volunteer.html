@@ -119,7 +119,16 @@
 
         <div id="attendanceList" class="hidden space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
-            <input id="searchInput" type="search" placeholder="Search child..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-sm" />
+            <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+              <input id="searchInput" type="search" placeholder="Search child..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-sm" />
+              <select id="attSortSelect" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-sm">
+                <option value="name_asc">Sort: Name (A-Z)</option>
+                <option value="name_desc">Sort: Name (Z-A)</option>
+                <option value="grade">Sort: Grade</option>
+                <option value="mentor">Sort: Mentor</option>
+                <option value="status">Sort: Status (P/A/E)</option>
+              </select>
+            </div>
             <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <div id="countsPill" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 flex items-center gap-2">
                 <span><strong class="text-emerald-600">P</strong>: 0</span>
@@ -195,10 +204,11 @@
         <div class="overflow-x-auto border border-gray-200 rounded-xl">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-600">
-                <th class="py-3 px-4 font-semibold">Date</th>
-                <th class="py-3 px-4 font-semibold">Topic</th>
-                <th class="py-3 px-4 font-semibold text-right">Status</th>
+              <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-600 select-none">
+                <th class="py-3 px-3 font-semibold w-12 text-center">#</th>
+                <th class="py-3 px-4 font-semibold cursor-pointer hover:text-uandi-dark" data-mystats-sort="date">Date <span id="mySortInd-date"></span></th>
+                <th class="py-3 px-4 font-semibold cursor-pointer hover:text-uandi-dark" data-mystats-sort="topic">Topic <span id="mySortInd-topic"></span></th>
+                <th class="py-3 px-4 font-semibold text-right cursor-pointer hover:text-uandi-dark" data-mystats-sort="status">Status <span id="mySortInd-status"></span></th>
               </tr>
             </thead>
             <tbody id="myStatsTableBody" class="divide-y divide-gray-100 bg-white"></tbody>
@@ -230,15 +240,16 @@
         <div class="overflow-x-auto border border-gray-200 rounded-xl">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-600">
-                <th class="py-3 px-4 font-semibold">Child Name</th>
-                <th class="py-3 px-4 font-semibold">Grade / Mentor</th>
-                <th class="py-3 px-4 font-semibold text-center">Present</th>
-                <th class="py-3 px-4 font-semibold text-center">Absent</th>
-                <th class="py-3 px-4 font-semibold text-center">Excused</th>
-                <th class="py-3 px-4 font-semibold text-center">Applicable</th>
-                <th class="py-3 px-4 font-semibold text-center">Attendance %</th>
-                <th class="py-3 px-4 font-semibold text-right">Eligibility</th>
+              <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-600 select-none">
+                <th class="py-3 px-3 font-semibold w-12 text-center">#</th>
+                <th class="py-3 px-4 font-semibold cursor-pointer hover:text-uandi-dark" data-stats-sort="name">Child Name <span id="sortInd-name"></span></th>
+                <th class="py-3 px-4 font-semibold cursor-pointer hover:text-uandi-dark" data-stats-sort="detail">Grade / Mentor <span id="sortInd-detail"></span></th>
+                <th class="py-3 px-4 font-semibold text-center cursor-pointer hover:text-uandi-dark" data-stats-sort="present">Present <span id="sortInd-present"></span></th>
+                <th class="py-3 px-4 font-semibold text-center cursor-pointer hover:text-uandi-dark" data-stats-sort="absent">Absent <span id="sortInd-absent"></span></th>
+                <th class="py-3 px-4 font-semibold text-center cursor-pointer hover:text-uandi-dark" data-stats-sort="excused">Excused <span id="sortInd-excused"></span></th>
+                <th class="py-3 px-4 font-semibold text-center cursor-pointer hover:text-uandi-dark" data-stats-sort="applicable">Applicable <span id="sortInd-applicable"></span></th>
+                <th class="py-3 px-4 font-semibold text-center cursor-pointer hover:text-uandi-dark" data-stats-sort="pct">Attendance % <span id="sortInd-pct"></span></th>
+                <th class="py-3 px-4 font-semibold text-right cursor-pointer hover:text-uandi-dark" data-stats-sort="state">Eligibility <span id="sortInd-state"></span></th>
               </tr>
             </thead>
             <tbody id="statsTableBody" class="divide-y divide-gray-100 bg-white"></tbody>
@@ -287,8 +298,18 @@
     let isDirty = false;
     let isSubmitting = false;
     let reopenedDates = loadReopenedSet();
+    let myStatsSortCol = 'date';
+    let myStatsSortDir = 'desc';
+    let statsSortCol = 'pct';
+    let statsSortDir = 'desc';
 
     const STATUSES = ['Present', 'Absent', 'Excused'];
+    const STATUS_RANK = { Present: 0, Absent: 1, Excused: 2 };
+    const STATE_RANK = { eligible: 0, nodata: 1, below: 2 };
+
+    function slNoBadge(n) {
+      return `<span class="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center shrink-0">${n}</span>`;
+    }
 
     function showToast(msg, isError = false) {
       const el = document.getElementById('toastBanner');
@@ -334,6 +355,14 @@
       document.getElementById('myKidsCount').textContent = getScopedChildren('mine').length;
     }
 
+    function updateMyStatsSortIndicators() {
+      ['date', 'topic', 'status'].forEach(col => {
+        const el = document.getElementById(`mySortInd-${col}`);
+        if (!el) return;
+        el.textContent = myStatsSortCol === col ? (myStatsSortDir === 'asc' ? '▲' : '▼') : '';
+      });
+    }
+
     function renderMyStatsTab() {
       const mine = getMyVolRecords();
       const present = mine.filter(r => r.status === 'Present').length;
@@ -362,20 +391,28 @@
 
       const q = document.getElementById('myStatsSearchInput').value.trim().toLowerCase();
       const statusFilter = document.getElementById('myStatsStatusFilter').value;
+      const dir = myStatsSortDir === 'asc' ? 1 : -1;
 
       const filtered = mine.filter(r => {
         const matchesQ = (r.date || '').toLowerCase().includes(q) || (r.topic || '').toLowerCase().includes(q);
         const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
         return matchesQ && matchesStatus;
+      }).sort((a, b) => {
+        if (myStatsSortCol === 'status') {
+          return ((STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9)) * dir;
+        }
+        return (a[myStatsSortCol] || '').localeCompare(b[myStatsSortCol] || '') * dir;
       });
+
+      updateMyStatsSortIndicators();
 
       const tbody = document.getElementById('myStatsTableBody');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="3" class="py-6 px-4 text-center text-sm text-gray-500">No personal attendance records match this filter.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 px-4 text-center text-sm text-gray-500">No personal attendance records match this filter.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = filtered.map(r => {
+      tbody.innerHTML = filtered.map((r, idx) => {
         const badge = r.status === 'Present'
           ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Present</span>'
           : r.status === 'Absent'
@@ -383,6 +420,7 @@
             : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Excused</span>';
         return `
           <tr class="hover:bg-gray-50/70">
+            <td class="py-3 px-3 text-center text-xs font-bold text-gray-500">${idx + 1}</td>
             <td class="py-3 px-4 font-semibold text-uandi-dark whitespace-nowrap">${r.date || '—'}</td>
             <td class="py-3 px-4 text-xs text-gray-600">${r.topic || 'Regular Class'}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">${badge}</td>
@@ -410,14 +448,37 @@
       });
     }
 
+    function updateStatsSortIndicators() {
+      ['name', 'detail', 'present', 'absent', 'excused', 'applicable', 'pct', 'state'].forEach(col => {
+        const el = document.getElementById(`sortInd-${col}`);
+        if (!el) return;
+        el.textContent = statsSortCol === col ? (statsSortDir === 'asc' ? '▲' : '▼') : '';
+      });
+    }
+
     function renderStatsTable() {
-      const rows = computeChildStats().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+      const dir = statsSortDir === 'asc' ? 1 : -1;
+      const rows = computeChildStats().sort((a, b) => {
+        if (statsSortCol === 'name' || statsSortCol === 'detail') {
+          return a[statsSortCol].localeCompare(b[statsSortCol]) * dir;
+        }
+        if (statsSortCol === 'state') {
+          return (STATE_RANK[a.state] - STATE_RANK[b.state]) * dir;
+        }
+        if (statsSortCol === 'pct') {
+          return ((a.pct ?? -1) - (b.pct ?? -1)) * dir;
+        }
+        return (a[statsSortCol] - b[statsSortCol]) * dir;
+      });
+
+      updateStatsSortIndicators();
+
       const tbody = document.getElementById('statsTableBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-6 px-4 text-center text-sm text-gray-500">No children in this scope.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="py-6 px-4 text-center text-sm text-gray-500">No children in this scope.</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map(r => {
+      tbody.innerHTML = rows.map((r, idx) => {
         const badge = r.state === 'eligible'
           ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Above Threshold</span>'
           : r.state === 'below'
@@ -425,6 +486,7 @@
             : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">No Data</span>';
         return `
           <tr class="hover:bg-gray-50/70">
+            <td class="py-3 px-3 text-center text-xs font-bold text-gray-500">${idx + 1}</td>
             <td class="py-3 px-4 font-semibold text-uandi-dark whitespace-nowrap">${r.name}</td>
             <td class="py-3 px-4 text-xs text-gray-500">${r.detail}</td>
             <td class="py-3 px-4 text-center font-medium text-emerald-700">${r.present}</td>
@@ -442,9 +504,25 @@
       const scope = document.getElementById('childScopeSelect').value;
       const targets = getScopedChildren(scope);
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = targets.filter(c =>
+      const sortMode = document.getElementById('attSortSelect').value;
+      let filtered = targets.filter(c =>
         (c.name || '').toLowerCase().includes(q) || (c.grade || '').toLowerCase().includes(q)
       );
+
+      if (sortMode === 'name_desc') {
+        filtered = [...filtered].sort((a, b) => (b.name || '').localeCompare(a.name || ''));
+      } else if (sortMode === 'grade') {
+        filtered = [...filtered].sort((a, b) => (a.grade || '').localeCompare(b.grade || '') || (a.name || '').localeCompare(b.name || ''));
+      } else if (sortMode === 'mentor') {
+        filtered = [...filtered].sort((a, b) => (a.volunteerName || 'Unassigned').localeCompare(b.volunteerName || 'Unassigned') || (a.name || '').localeCompare(b.name || ''));
+      } else if (sortMode === 'status') {
+        filtered = [...filtered].sort((a, b) =>
+          (STATUS_RANK[draftStatus[a.id] || 'Present'] - STATUS_RANK[draftStatus[b.id] || 'Present']) ||
+          (a.name || '').localeCompare(b.name || '')
+        );
+      } else {
+        filtered = [...filtered].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      }
 
       let p = 0, a = 0, e = 0;
       targets.forEach(c => {
@@ -465,13 +543,16 @@
         return;
       }
 
-      container.innerHTML = filtered.map(c => {
+      container.innerHTML = filtered.map((c, idx) => {
         const cur = draftStatus[c.id] || 'Present';
         return `
           <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-sm font-semibold truncate">${c.name} <span class="text-xs font-normal text-gray-500">${c.grade ? `(${c.grade})` : ''}</span></p>
-              <p class="text-xs text-gray-500 truncate">Mentor: ${c.volunteerName || 'Unassigned'}</p>
+            <div class="flex items-center gap-3 min-w-0">
+              ${slNoBadge(idx + 1)}
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate">${c.name} <span class="text-xs font-normal text-gray-500">${c.grade ? `(${c.grade})` : ''}</span></p>
+                <p class="text-xs text-gray-500 truncate">Mentor: ${c.volunteerName || 'Unassigned'}</p>
+              </div>
             </div>
             <div class="flex gap-1.5 shrink-0">
               ${STATUSES.map(st => {
@@ -503,7 +584,7 @@
       const meta = sessionMeta[`child_${date}`];
       const existingRows = childRecords.filter(r => r.date === date);
       const isCreated = Boolean(meta) || existingRows.length > 0;
-    
+
       const badge = document.getElementById('recordBadge');
       const createBtn = document.getElementById('createRecordBtn');
       const submitBtn = document.getElementById('submitRecordBtn');
@@ -511,9 +592,9 @@
       const emptyBox = document.getElementById('notCreatedState');
       const closedBox = document.getElementById('closedSubmittedState');
       const listBox = document.getElementById('attendanceList');
-    
+
       document.getElementById('dirtyBadge').classList.toggle('hidden', !isDirty);
-    
+
       if (!isCreated) {
         badge.textContent = 'Not Created';
         badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
@@ -575,11 +656,14 @@
         box.innerHTML = '<div class="p-4 text-sm text-gray-500">No recent sessions.</div>';
         return;
       }
-      box.innerHTML = entries.map(e => `
+      box.innerHTML = entries.map((e, idx) => `
         <div class="p-3.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-sm font-semibold">${e.date}</p>
-            <p class="text-xs text-gray-500 truncate">${e.topic || 'Regular Class'} • ${e.status || 'draft'}</p>
+          <div class="flex items-center gap-3 min-w-0">
+            ${slNoBadge(idx + 1)}
+            <div class="min-w-0">
+              <p class="text-sm font-semibold">${e.date}</p>
+              <p class="text-xs text-gray-500 truncate">${e.topic || 'Regular Class'} • ${e.status || 'draft'}</p>
+            </div>
           </div>
           <button data-open-date="${e.date}" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-medium hover:bg-gray-50 shrink-0">Open</button>
         </div>
@@ -615,6 +699,32 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    document.querySelectorAll('[data-mystats-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.mystatsSort;
+        if (myStatsSortCol === col) {
+          myStatsSortDir = myStatsSortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          myStatsSortCol = col;
+          myStatsSortDir = col === 'date' ? 'desc' : 'asc';
+        }
+        renderMyStatsTab();
+      });
+    });
+
+    document.querySelectorAll('[data-stats-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.statsSort;
+        if (statsSortCol === col) {
+          statsSortDir = statsSortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          statsSortCol = col;
+          statsSortDir = (col === 'name' || col === 'detail') ? 'asc' : 'desc';
+        }
+        renderStatsTable();
+      });
+    });
+
     document.getElementById('reopenBtn').addEventListener('click', () => {
       const d = sessionDateInput.value;
       reopenedDates.add(d);
@@ -630,6 +740,7 @@
 
     document.getElementById('childScopeSelect').addEventListener('change', renderRows);
     document.getElementById('searchInput').addEventListener('input', renderRows);
+    document.getElementById('attSortSelect').addEventListener('change', renderRows);
     document.getElementById('myThresholdInput').addEventListener('input', renderMyStatsTab);
     document.getElementById('myStatsSearchInput').addEventListener('input', renderMyStatsTab);
     document.getElementById('myStatsStatusFilter').addEventListener('change', renderMyStatsTab);
@@ -731,22 +842,22 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const date = sessionDateInput.value;
-      const rows = childRecords.filter(r => r.date === date).map(r => [r.date, r.topic, r.childName, r.grade, r.volunteerName, r.status]);
-      downloadCsv(`children_attendance_${date}.csv`, ['Date', 'Topic', 'Child', 'Grade', 'Mentor', 'Status'], rows);
+      const rows = childRecords.filter(r => r.date === date).map((r, idx) => [idx + 1, r.date, r.topic, r.childName, r.grade, r.volunteerName, r.status]);
+      downloadCsv(`children_attendance_${date}.csv`, ['#', 'Date', 'Topic', 'Child', 'Grade', 'Mentor', 'Status'], rows);
     });
 
     document.getElementById('exportMyStatsCsvBtn').addEventListener('click', () => {
-      const rows = getMyVolRecords().map(r => [r.date, r.topic, r.status]);
-      downloadCsv('my_volunteer_attendance_stats.csv', ['Date', 'Topic', 'Status'], rows);
+      const rows = getMyVolRecords().map((r, idx) => [idx + 1, r.date, r.topic, r.status]);
+      downloadCsv('my_volunteer_attendance_stats.csv', ['#', 'Date', 'Topic', 'Status'], rows);
     });
 
     document.getElementById('exportStatsCsvBtn').addEventListener('click', () => {
-      const rows = computeChildStats().map(r => [
-        r.name, r.detail, r.present, r.absent, r.excused, r.applicable,
+      const rows = computeChildStats().map((r, idx) => [
+        idx + 1, r.name, r.detail, r.present, r.absent, r.excused, r.applicable,
         r.pct !== null ? `${r.pct}%` : 'N/A',
         r.state === 'eligible' ? 'Above Threshold' : r.state === 'below' ? 'Below Threshold' : 'No Data'
       ]);
-      downloadCsv('children_attendance_stats.csv', ['Child', 'Details', 'Present', 'Absent', 'Excused', 'Applicable', 'Attendance %', 'Eligibility'], rows);
+      downloadCsv('children_attendance_stats.csv', ['#', 'Child', 'Details', 'Present', 'Absent', 'Excused', 'Applicable', 'Attendance %', 'Eligibility'], rows);
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
