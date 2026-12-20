@@ -43,7 +43,7 @@
 
     <section class="bg-uandi-dark text-white rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="space-y-1">
-        <p class="text-xs font-semibold uppercase tracking-wider text-red-400">U&I DJF Center Operations</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-red-400">U&I DJF Operations</p>
         <h1 id="welcomeHeading" class="text-xl sm:text-2xl font-bold tracking-tight">Welcome, Admin</h1>
         <p class="text-xs sm:text-sm text-slate-300">Manage sessions, track attendance percentages, and maintain center rosters.</p>
       </div>
@@ -57,11 +57,11 @@
           <p id="statChildren" class="text-lg sm:text-xl font-bold mt-0.5">0</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5">
-          <p class="text-[11px] uppercase text-slate-400">Date Vol %</p>
+          <p class="text-[11px] uppercase text-slate-400">Att Vol %</p>
           <p id="statVolRate" class="text-lg sm:text-xl font-bold mt-0.5 text-red-400">0%</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5">
-          <p class="text-[11px] uppercase text-slate-400">Date Kids %</p>
+          <p class="text-[11px] uppercase text-slate-400">Att Kids %</p>
           <p id="statChildRate" class="text-lg sm:text-xl font-bold mt-0.5 text-emerald-400">0%</p>
         </div>
       </div>
@@ -230,7 +230,7 @@
             <p id="statsTotalCount" class="text-xl font-bold mt-1">0</p>
           </div>
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
-            <p class="text-xs font-medium text-emerald-700">Eligible</p>
+            <p class="text-xs font-medium text-emerald-700">Above Threshold</p>
             <p id="statsEligibleCount" class="text-xl font-bold mt-1 text-emerald-800">0</p>
           </div>
           <div class="bg-red-50 border border-red-200 rounded-xl p-3.5">
@@ -247,7 +247,7 @@
           <input id="statsSearchInput" type="search" placeholder="Filter by name, email, grade, or mentor..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
           <select id="statsEligibilityFilter" class="px-3.5 py-2 rounded-xl border border-gray-300 text-sm bg-white">
             <option value="all">All Statuses</option>
-            <option value="eligible">Eligible Only</option>
+            <option value="eligible">Above Threshold Only</option>
             <option value="below">Below Threshold Only</option>
             <option value="nodata">No Sessions Recorded</option>
           </select>
