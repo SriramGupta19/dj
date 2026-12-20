@@ -311,22 +311,6 @@
       return `<span class="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 text-xs font-bold flex items-center justify-center shrink-0">${n}</span>`;
     }
 
-    async function logTrail(category, action, summary) {
-      try {
-        const now = new Date();
-        const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        await setDoc(doc(db, 'audit_trail', id), {
-          id,
-          actor: myEmail || 'unknown',
-          category,
-          action,
-          summary,
-          createdAtIso: now.toISOString(),
-          createdAt: serverTimestamp()
-        });
-      } catch {}
-    }
-
     function showToast(msg, isError = false) {
       const el = document.getElementById('toastBanner');
       el.textContent = msg;
@@ -796,7 +780,6 @@
       await setDoc(doc(db, 'attendance_records', `child_${date}`), {
         type: 'children', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
       }, { merge: true });
-      await logTrail('attendance', 'create', `Created children session for ${date} (${topic})`);
       showToast(`Session created for ${date}.`);
     });
 
@@ -809,7 +792,6 @@
         ...rowsForDate.map(r => deleteDoc(doc(db, 'child_attendance', `${date}_${r.childId}`))),
         deleteDoc(doc(db, 'attendance_records', `child_${date}`))
       ]);
-      await logTrail('attendance', 'delete', `Deleted children attendance session for ${date}`);
       reopenedDates.delete(date);
       saveReopenedSet(reopenedDates);
       isDirty = false;
@@ -846,7 +828,6 @@
             submittedBy: myEmail, submittedAt: serverTimestamp()
           }, { merge: true })
         ]);
-        await logTrail('attendance', 'submit', `Submitted children attendance for ${date} (${targets.length} children, topic: ${topic})`);
         isDirty = false;
         document.getElementById('dirtyBadge').classList.add('hidden');
         reopenedDates.delete(date);
