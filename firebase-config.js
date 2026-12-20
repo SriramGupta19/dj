@@ -17,6 +17,10 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const provider = new GoogleAuthProvider();
+export {
+  collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp,
+  query, orderBy, limit, where, getDocs, Timestamp
+} from 'https://www.gstatic.com/firebasejs/.../firebase-firestore.js';
 
 export {
   signInWithPopup,
