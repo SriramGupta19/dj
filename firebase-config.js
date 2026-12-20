@@ -20,7 +20,7 @@ export const provider = new GoogleAuthProvider();
 export {
   collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp,
   query, orderBy, limit, where, getDocs, Timestamp
-} from 'https://www.gstatic.com/firebasejs/.../firebase-firestore.js';
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 export {
   signInWithPopup,
