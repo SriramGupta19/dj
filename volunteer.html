@@ -503,7 +503,7 @@
       const meta = sessionMeta[`child_${date}`];
       const existingRows = childRecords.filter(r => r.date === date);
       const isCreated = Boolean(meta) || existingRows.length > 0;
-
+    
       const badge = document.getElementById('recordBadge');
       const createBtn = document.getElementById('createRecordBtn');
       const submitBtn = document.getElementById('submitRecordBtn');
@@ -511,7 +511,9 @@
       const emptyBox = document.getElementById('notCreatedState');
       const closedBox = document.getElementById('closedSubmittedState');
       const listBox = document.getElementById('attendanceList');
-
+    
+      document.getElementById('dirtyBadge').classList.toggle('hidden', !isDirty);
+    
       if (!isCreated) {
         badge.textContent = 'Not Created';
         badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700';
@@ -716,6 +718,7 @@
           }, { merge: true })
         ]);
         isDirty = false;
+        document.getElementById('dirtyBadge').classList.add('hidden');
         reopenedDates.delete(date);
         saveReopenedSet(reopenedDates);
         showToast(`Attendance submitted for ${targets.length} ${targets.length === 1 ? 'child' : 'children'} on ${date}.`);
