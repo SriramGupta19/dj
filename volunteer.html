@@ -353,7 +353,7 @@
         eligEl.textContent = 'No Data';
         eligEl.className = 'text-sm font-bold mt-2 text-gray-600';
       } else if (pct >= threshold) {
-        eligEl.textContent = 'Eligible';
+        eligEl.textContent = 'Above Threshold';
         eligEl.className = 'text-sm font-bold mt-2 text-emerald-700';
       } else {
         eligEl.textContent = 'Below Threshold';
@@ -419,7 +419,7 @@
       }
       tbody.innerHTML = rows.map(r => {
         const badge = r.state === 'eligible'
-          ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Eligible</span>'
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Above Threshold</span>'
           : r.state === 'below'
             ? '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Below Threshold</span>'
             : '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">No Data</span>';
@@ -744,7 +744,7 @@
       const rows = computeChildStats().map(r => [
         r.name, r.detail, r.present, r.absent, r.excused, r.applicable,
         r.pct !== null ? `${r.pct}%` : 'N/A',
-        r.state === 'eligible' ? 'Eligible' : r.state === 'below' ? 'Below Threshold' : 'No Data'
+        r.state === 'eligible' ? 'Above Threshold' : r.state === 'below' ? 'Below Threshold' : 'No Data'
       ]);
       downloadCsv('children_attendance_stats.csv', ['Child', 'Details', 'Present', 'Absent', 'Excused', 'Applicable', 'Attendance %', 'Eligibility'], rows);
     });
