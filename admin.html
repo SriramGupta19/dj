@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard — U&I Attendance</title>
+  <title>Admin Console — U&I Attendance</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
@@ -22,16 +22,17 @@
 <body class="bg-uandi-light text-uandi-dark font-sans antialiased min-h-screen flex flex-col">
 
   <header class="bg-white border-b border-gray-200 sticky top-0 z-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded bg-uandi-red text-white font-bold flex items-center justify-center text-sm">U&I</div>
-        <div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="uandi.png" alt="U&I Logo" class="h-8 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="hidden w-8 h-8 rounded bg-uandi-red text-white font-bold items-center justify-center text-sm">U&I</div>
+        <div class="border-l border-gray-200 pl-3">
           <span class="font-semibold text-sm sm:text-base block leading-none">Admin Console</span>
           <span id="adminEmailLabel" class="text-xs text-gray-500"></span>
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <a href="volunteer.html" class="text-xs sm:text-sm text-gray-600 hover:text-uandi-dark font-medium">My View</a>
+        <a href="volunteer.html" class="text-xs sm:text-sm text-gray-600 hover:text-uandi-dark font-medium">Volunteer View</a>
         <button id="logoutBtn" class="text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md font-medium transition">
           Sign Out
         </button>
@@ -39,65 +40,141 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
+    <!-- KPI SUMMARY -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Total Volunteers</p>
+        <p class="text-xs text-gray-500">Volunteers</p>
         <p id="statTotalUsers" class="text-2xl font-bold mt-1">0</p>
       </div>
       <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Admins</p>
-        <p id="statAdmins" class="text-2xl font-bold mt-1">0</p>
+        <p class="text-xs text-gray-500">Children Enrolled</p>
+        <p id="statTotalChildren" class="text-2xl font-bold mt-1">0</p>
       </div>
       <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Sessions Logged</p>
-        <p id="statSessions" class="text-2xl font-bold mt-1">0</p>
+        <p class="text-xs text-gray-500">Volunteer Avg</p>
+        <p id="statVolRate" class="text-2xl font-bold text-uandi-red mt-1">0%</p>
       </div>
       <div class="bg-white p-4 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Avg Attendance</p>
-        <p id="statAvgRate" class="text-2xl font-bold text-uandi-red mt-1">0%</p>
+        <p class="text-xs text-gray-500">Children Avg</p>
+        <p id="statChildRate" class="text-2xl font-bold text-uandi-red mt-1">0%</p>
       </div>
     </div>
 
-    <div class="flex border-b border-gray-200 gap-6 overflow-x-auto">
-      <button data-tab="attendanceTab" class="tab-btn pb-3 text-sm font-semibold border-b-2 border-uandi-red text-uandi-red whitespace-nowrap">
-        Mark Attendance
+    <!-- NAVIGATION TABS -->
+    <div class="flex border-b border-gray-200 gap-5 sm:gap-7 overflow-x-auto">
+      <button data-tab="volAttendanceTab" class="tab-btn pb-3 text-sm font-semibold border-b-2 border-uandi-red text-uandi-red whitespace-nowrap">
+        Volunteer Attendance
+      </button>
+      <button data-tab="childAttendanceTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+        Children Attendance
+      </button>
+      <button data-tab="childrenManageTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+        Children & Mentors
       </button>
       <button data-tab="usersTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
-        Manage Volunteers
+        Volunteers & Roles
       </button>
       <button data-tab="reportsTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
         History & Export
       </button>
     </div>
 
-    <!-- TAB 1: MARK ATTENDANCE -->
-    <section id="attendanceTab" class="tab-panel space-y-4">
+    <!-- TAB 1: VOLUNTEER ATTENDANCE -->
+    <section id="volAttendanceTab" class="tab-panel space-y-4">
       <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full sm:w-auto">
             <div>
               <label class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
-              <input type="date" id="sessionDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+              <input type="date" id="volSessionDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
             </div>
             <div>
               <label class="block text-xs font-medium text-gray-600 mb-1">Session Label</label>
-              <input type="text" id="sessionTopic" placeholder="e.g., Sunday Class" value="Regular Class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+              <input type="text" id="volSessionTopic" value="Regular Class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
             </div>
           </div>
-          <button id="saveAttendanceBtn" class="bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition w-full sm:w-auto">
-            Save Attendance
+          <button id="saveVolAttBtn" class="bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition w-full sm:w-auto">
+            Save Volunteer Attendance
           </button>
         </div>
-
-        <p id="attendanceToast" class="text-sm text-green-700 font-medium hidden"></p>
-
-        <div id="attendanceList" class="divide-y divide-gray-100"></div>
+        <p id="volAttToast" class="text-sm text-green-700 font-medium hidden"></p>
+        <div id="volAttendanceList" class="divide-y divide-gray-100"></div>
       </div>
     </section>
 
-    <!-- TAB 2: MANAGE VOLUNTEERS -->
+    <!-- TAB 2: CHILDREN ATTENDANCE -->
+    <section id="childAttendanceTab" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
+              <input type="date" id="childSessionDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Session Label</label>
+              <input type="text" id="childSessionTopic" value="Regular Class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Filter by Mentor</label>
+              <select id="adminMentorFilter" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
+                <option value="all">All Children</option>
+              </select>
+            </div>
+          </div>
+          <button id="saveChildAttBtn" class="bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition w-full lg:w-auto">
+            Save Children Attendance
+          </button>
+        </div>
+        <p id="childAttToast" class="text-sm text-green-700 font-medium hidden"></p>
+        <div id="childAttendanceList" class="divide-y divide-gray-100"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHILDREN & MENTORS MANAGEMENT -->
+    <section id="childrenManageTab" class="tab-panel hidden space-y-4">
+      <form id="addChildForm" class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-4">
+          <label class="block text-xs font-medium text-gray-600 mb-1">Child Full Name</label>
+          <input type="text" id="newChildName" required placeholder="Student Name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-xs font-medium text-gray-600 mb-1">Grade / Level</label>
+          <input type="text" id="newChildGrade" required placeholder="e.g., Grade 5 / Level B" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-xs font-medium text-gray-600 mb-1">Assigned Volunteer</label>
+          <select id="newChildVolunteer" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+            Add Child
+          </button>
+        </div>
+      </form>
+
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-4 py-3">Child Name</th>
+                <th class="px-4 py-3">Grade / Level</th>
+                <th class="px-4 py-3">Assigned Volunteer</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="childrenTableBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VOLUNTEERS & ROLES -->
     <section id="usersTab" class="tab-panel hidden space-y-4">
       <form id="addUserForm" class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
         <div class="sm:col-span-4">
@@ -117,7 +194,7 @@
         </div>
         <div class="sm:col-span-2">
           <button type="submit" class="w-full bg-uandi-dark hover:bg-gray-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-            Add User
+            Add Volunteer
           </button>
         </div>
       </form>
@@ -129,6 +206,7 @@
               <tr>
                 <th class="px-4 py-3">Name</th>
                 <th class="px-4 py-3">Email</th>
+                <th class="px-4 py-3">Paired Children</th>
                 <th class="px-4 py-3">Role</th>
                 <th class="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -139,16 +217,42 @@
       </div>
     </section>
 
-    <!-- TAB 3: REPORTS -->
-    <section id="reportsTab" class="tab-panel hidden space-y-4">
+    <!-- TAB 5: HISTORY & EXPORT -->
+    <section id="reportsTab" class="tab-panel hidden space-y-6">
       <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
         <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
           <div>
-            <h3 class="font-semibold text-base">Attendance Records</h3>
-            <p class="text-xs text-gray-500">All recorded volunteer check-ins across sessions</p>
+            <h3 class="font-semibold text-base">Children Attendance Log</h3>
+            <p class="text-xs text-gray-500">Recent student attendance marked by volunteers and admins</p>
           </div>
-          <button id="exportCsvBtn" class="bg-uandi-dark hover:bg-gray-800 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition">
-            Export CSV
+          <button id="exportChildCsvBtn" class="bg-uandi-red hover:bg-red-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition">
+            Export Children CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Child</th>
+                <th class="px-4 py-3">Mentor</th>
+                <th class="px-4 py-3">Marked By</th>
+                <th class="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="childHistoryTableBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+          <div>
+            <h3 class="font-semibold text-base">Volunteer Attendance Log</h3>
+            <p class="text-xs text-gray-500">Recent volunteer check-ins</p>
+          </div>
+          <button id="exportVolCsvBtn" class="bg-uandi-dark hover:bg-gray-800 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition">
+            Export Volunteers CSV
           </button>
         </div>
         <div class="overflow-x-auto">
@@ -157,11 +261,11 @@
               <tr>
                 <th class="px-4 py-3">Date</th>
                 <th class="px-4 py-3">Volunteer</th>
-                <th class="px-4 py-3">Topic</th>
+                <th class="px-4 py-3">Session</th>
                 <th class="px-4 py-3">Status</th>
               </tr>
             </thead>
-            <tbody id="historyTableBody" class="divide-y divide-gray-100"></tbody>
+            <tbody id="volHistoryTableBody" class="divide-y divide-gray-100"></tbody>
           </table>
         </div>
       </div>
@@ -172,15 +276,21 @@
   <script type="module">
     import {
       auth, db, signOut, onAuthStateChanged,
-      doc, getDoc, setDoc, collection, getDocs, deleteDoc, serverTimestamp
+      doc, getDoc, setDoc, addDoc, collection, getDocs, deleteDoc, serverTimestamp
     } from './firebase-config.js';
 
     let currentUsers = [];
-    let currentRecords = [];
-    let draftStatus = {};
+    let currentChildren = [];
+    let volRecords = [];
+    let childRecords = [];
+    let volDraftStatus = {};
+    let childDraftStatus = {};
 
-    const sessionDateInput = document.getElementById('sessionDate');
-    sessionDateInput.value = new Date().toISOString().split('T')[0];
+    const todayStr = new Date().toISOString().split('T')[0];
+    const volDateInput = document.getElementById('volSessionDate');
+    const childDateInput = document.getElementById('childSessionDate');
+    volDateInput.value = todayStr;
+    childDateInput.value = todayStr;
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -220,50 +330,79 @@
       const usersSnap = await getDocs(collection(db, 'users'));
       currentUsers = usersSnap.docs.map(d => d.data()).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
 
-      const attSnap = await getDocs(collection(db, 'attendance'));
-      currentRecords = attSnap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
+      const childrenSnap = await getDocs(collection(db, 'children'));
+      currentChildren = childrenSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
+
+      const volAttSnap = await getDocs(collection(db, 'attendance'));
+      volRecords = volAttSnap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
+
+      const childAttSnap = await getDocs(collection(db, 'child_attendance'));
+      childRecords = childAttSnap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
 
       updateStats();
+      populateVolunteerDropdowns();
       renderUsersTable();
-      loadDateDraft();
-      renderHistoryTable();
+      renderChildrenTable();
+      loadVolDateDraft();
+      loadChildDateDraft();
+      renderHistoryTables();
     }
 
     function updateStats() {
       document.getElementById('statTotalUsers').textContent = currentUsers.length;
-      document.getElementById('statAdmins').textContent = currentUsers.filter(u => u.role === 'admin').length;
+      document.getElementById('statTotalChildren').textContent = currentChildren.length;
 
-      const uniqueDates = new Set(currentRecords.map(r => r.date));
-      document.getElementById('statSessions').textContent = uniqueDates.size;
+      const volPct = volRecords.length
+        ? Math.round((volRecords.filter(r => r.status === 'Present').length / volRecords.length) * 100)
+        : 0;
+      const childPct = childRecords.length
+        ? Math.round((childRecords.filter(r => r.status === 'Present').length / childRecords.length) * 100)
+        : 0;
 
-      if (currentRecords.length > 0) {
-        const presentCount = currentRecords.filter(r => r.status === 'Present').length;
-        const pct = Math.round((presentCount / currentRecords.length) * 100);
-        document.getElementById('statAvgRate').textContent = `${pct}%`;
+      document.getElementById('statVolRate').textContent = `${volPct}%`;
+      document.getElementById('statChildRate').textContent = `${childPct}%`;
+    }
+
+    function populateVolunteerDropdowns() {
+      const addSelect = document.getElementById('newChildVolunteer');
+      const filterSelect = document.getElementById('adminMentorFilter');
+      const prevFilter = filterSelect.value;
+
+      addSelect.innerHTML = '<option value="">Unassigned</option>';
+      filterSelect.innerHTML = '<option value="all">All Children</option><option value="unassigned">Unassigned Only</option>';
+
+      currentUsers.forEach(u => {
+        const label = `${u.name || u.email} (${u.email})`;
+        addSelect.innerHTML += `<option value="${u.email}">${label}</option>`;
+        filterSelect.innerHTML += `<option value="${u.email}">${u.name || u.email}</option>`;
+      });
+
+      if ([...filterSelect.options].some(o => o.value === prevFilter)) {
+        filterSelect.value = prevFilter;
       }
     }
 
-    function loadDateDraft() {
-      const date = sessionDateInput.value;
-      draftStatus = {};
+    // VOLUNTEER ATTENDANCE
+    function loadVolDateDraft() {
+      const date = volDateInput.value;
+      volDraftStatus = {};
       currentUsers.forEach(u => {
-        const existing = currentRecords.find(r => r.date === date && r.email === u.email);
-        draftStatus[u.email] = existing ? existing.status : 'Present';
+        const existing = volRecords.find(r => r.date === date && r.email === u.email);
+        volDraftStatus[u.email] = existing ? existing.status : 'Present';
       });
-      renderAttendanceList();
+      renderVolAttendanceList();
     }
 
-    sessionDateInput.addEventListener('change', loadDateDraft);
+    volDateInput.addEventListener('change', loadVolDateDraft);
 
-    function renderAttendanceList() {
-      const container = document.getElementById('attendanceList');
+    function renderVolAttendanceList() {
+      const container = document.getElementById('volAttendanceList');
       container.innerHTML = '';
 
       currentUsers.forEach(u => {
-        const status = draftStatus[u.email] || 'Present';
+        const status = volDraftStatus[u.email] || 'Present';
         const row = document.createElement('div');
         row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-
         row.innerHTML = `
           <div>
             <p class="font-medium text-sm text-uandi-dark">${u.name || u.email}</p>
@@ -272,7 +411,7 @@
           <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 self-start sm:self-auto">
             ${['Present', 'Absent', 'Excused'].map(opt => `
               <button type="button" data-email="${u.email}" data-status="${opt}"
-                class="status-pill px-3 py-1.5 text-xs font-medium rounded-md transition ${
+                class="vol-pill px-3 py-1.5 text-xs font-medium rounded-md transition ${
                   status === opt
                     ? (opt === 'Present' ? 'bg-green-600 text-white' : opt === 'Absent' ? 'bg-uandi-red text-white' : 'bg-amber-500 text-white')
                     : 'text-gray-600 hover:text-uandi-dark'
@@ -285,45 +424,216 @@
         container.appendChild(row);
       });
 
-      document.querySelectorAll('.status-pill').forEach(btn => {
+      document.querySelectorAll('.vol-pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          draftStatus[btn.dataset.email] = btn.dataset.status;
-          renderAttendanceList();
+          volDraftStatus[btn.dataset.email] = btn.dataset.status;
+          renderVolAttendanceList();
         });
       });
     }
 
-    document.getElementById('saveAttendanceBtn').addEventListener('click', async () => {
-      const date = sessionDateInput.value;
-      const topic = document.getElementById('sessionTopic').value.trim() || 'Regular Class';
+    document.getElementById('saveVolAttBtn').addEventListener('click', async () => {
+      const date = volDateInput.value;
+      const topic = document.getElementById('volSessionTopic').value.trim() || 'Regular Class';
       if (!date) return;
 
-      const btn = document.getElementById('saveAttendanceBtn');
+      const btn = document.getElementById('saveVolAttBtn');
       btn.disabled = true;
       btn.textContent = 'Saving...';
 
       for (const u of currentUsers) {
-        const recordId = `${date}_${u.email}`;
-        await setDoc(doc(db, 'attendance', recordId), {
+        await setDoc(doc(db, 'attendance', `${date}_${u.email}`), {
           date,
           topic,
           email: u.email,
           name: u.name || u.email,
-          status: draftStatus[u.email] || 'Present',
+          status: volDraftStatus[u.email] || 'Present',
           updatedBy: auth.currentUser.email.toLowerCase(),
           updatedAt: serverTimestamp()
         });
       }
 
       btn.disabled = false;
-      btn.textContent = 'Save Attendance';
-      const toast = document.getElementById('attendanceToast');
-      toast.textContent = `Saved attendance for ${date}.`;
+      btn.textContent = 'Save Volunteer Attendance';
+      const toast = document.getElementById('volAttToast');
+      toast.textContent = `Saved volunteer attendance for ${date}.`;
       toast.classList.remove('hidden');
       setTimeout(() => toast.classList.add('hidden'), 3000);
       await refreshAll();
     });
 
+    // CHILDREN ATTENDANCE
+    function loadChildDateDraft() {
+      const date = childDateInput.value;
+      childDraftStatus = {};
+      currentChildren.forEach(c => {
+        const existing = childRecords.find(r => r.date === date && r.childId === c.id);
+        childDraftStatus[c.id] = existing ? existing.status : 'Present';
+      });
+      renderChildAttendanceList();
+    }
+
+    childDateInput.addEventListener('change', loadChildDateDraft);
+    document.getElementById('adminMentorFilter').addEventListener('change', renderChildAttendanceList);
+
+    function renderChildAttendanceList() {
+      const container = document.getElementById('childAttendanceList');
+      const filter = document.getElementById('adminMentorFilter').value;
+      container.innerHTML = '';
+
+      const filtered = currentChildren.filter(c => {
+        if (filter === 'all') return true;
+        if (filter === 'unassigned') return !c.volunteerEmail;
+        return c.volunteerEmail === filter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="py-6 text-sm text-gray-500 text-center">No children match this filter.</p>';
+        return;
+      }
+
+      filtered.forEach(c => {
+        const status = childDraftStatus[c.id] || 'Present';
+        const row = document.createElement('div');
+        row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div>
+            <p class="font-medium text-sm text-uandi-dark">${c.name} <span class="text-xs font-normal text-gray-500">(${c.grade || 'Student'})</span></p>
+            <p class="text-xs text-gray-500">Mentor: ${c.volunteerName || 'Unassigned'}</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 self-start sm:self-auto">
+            ${['Present', 'Absent', 'Excused'].map(opt => `
+              <button type="button" data-id="${c.id}" data-status="${opt}"
+                class="child-pill px-3 py-1.5 text-xs font-medium rounded-md transition ${
+                  status === opt
+                    ? (opt === 'Present' ? 'bg-green-600 text-white' : opt === 'Absent' ? 'bg-uandi-red text-white' : 'bg-amber-500 text-white')
+                    : 'text-gray-600 hover:text-uandi-dark'
+                }">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.querySelectorAll('.child-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          childDraftStatus[btn.dataset.id] = btn.dataset.status;
+          renderChildAttendanceList();
+        });
+      });
+    }
+
+    document.getElementById('saveChildAttBtn').addEventListener('click', async () => {
+      const date = childDateInput.value;
+      const topic = document.getElementById('childSessionTopic').value.trim() || 'Regular Class';
+      const filter = document.getElementById('adminMentorFilter').value;
+      if (!date) return;
+
+      const targets = currentChildren.filter(c => {
+        if (filter === 'all') return true;
+        if (filter === 'unassigned') return !c.volunteerEmail;
+        return c.volunteerEmail === filter;
+      });
+
+      const btn = document.getElementById('saveChildAttBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      for (const c of targets) {
+        await setDoc(doc(db, 'child_attendance', `${date}_${c.id}`), {
+          date,
+          topic,
+          childId: c.id,
+          childName: c.name,
+          grade: c.grade || '',
+          volunteerEmail: c.volunteerEmail || '',
+          volunteerName: c.volunteerName || 'Unassigned',
+          status: childDraftStatus[c.id] || 'Present',
+          markedBy: auth.currentUser.email.toLowerCase(),
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Save Children Attendance';
+      const toast = document.getElementById('childAttToast');
+      toast.textContent = `Saved children attendance for ${date}.`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+      await refreshAll();
+    });
+
+    // MANAGE CHILDREN & MENTORS
+    document.getElementById('addChildForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newChildName').value.trim();
+      const grade = document.getElementById('newChildGrade').value.trim();
+      const volunteerEmail = document.getElementById('newChildVolunteer').value;
+      const volObj = currentUsers.find(u => u.email === volunteerEmail);
+
+      await addDoc(collection(db, 'children'), {
+        name,
+        grade,
+        volunteerEmail: volunteerEmail || '',
+        volunteerName: volObj ? (volObj.name || volObj.email) : 'Unassigned',
+        addedAt: serverTimestamp()
+      });
+
+      e.target.reset();
+      await refreshAll();
+    });
+
+    function renderChildrenTable() {
+      const tbody = document.getElementById('childrenTableBody');
+      tbody.innerHTML = '';
+
+      currentChildren.forEach(c => {
+        const optionsHtml = [
+          `<option value="">Unassigned</option>`,
+          ...currentUsers.map(u => `<option value="${u.email}" ${c.volunteerEmail === u.email ? 'selected' : ''}>${u.name || u.email}</option>`)
+        ].join('');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-medium">${c.name}</td>
+          <td class="px-4 py-3 text-gray-600">${c.grade || '-'}</td>
+          <td class="px-4 py-3">
+            <select data-id="${c.id}" class="assign-vol-select border border-gray-200 rounded px-2.5 py-1 text-xs bg-white">
+              ${optionsHtml}
+            </select>
+          </td>
+          <td class="px-4 py-3 text-right">
+            <button data-id="${c.id}" class="delete-child-btn text-xs text-red-600 hover:underline font-medium">
+              Remove
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.assign-vol-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          const volEmail = sel.value;
+          const volObj = currentUsers.find(u => u.email === volEmail);
+          await setDoc(doc(db, 'children', sel.dataset.id), {
+            volunteerEmail: volEmail,
+            volunteerName: volObj ? (volObj.name || volObj.email) : 'Unassigned'
+          }, { merge: true });
+          await refreshAll();
+        });
+      });
+
+      document.querySelectorAll('.delete-child-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await deleteDoc(doc(db, 'children', btn.dataset.id));
+          await refreshAll();
+        });
+      });
+    }
+
+    // MANAGE VOLUNTEERS
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('newUserName').value.trim();
@@ -346,10 +656,12 @@
       tbody.innerHTML = '';
 
       currentUsers.forEach(u => {
+        const pairedCount = currentChildren.filter(c => c.volunteerEmail === u.email).length;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="px-4 py-3 font-medium">${u.name || '-'}</td>
           <td class="px-4 py-3 text-gray-600">${u.email}</td>
+          <td class="px-4 py-3 text-xs text-gray-600">${pairedCount} ${pairedCount === 1 ? 'child' : 'children'}</td>
           <td class="px-4 py-3">
             <select data-email="${u.email}" class="role-select border border-gray-200 rounded px-2 py-1 text-xs bg-white">
               <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Viewer</option>
@@ -381,40 +693,66 @@
       });
     }
 
-    function renderHistoryTable() {
-      const tbody = document.getElementById('historyTableBody');
-      tbody.innerHTML = '';
+    // REPORTS & EXPORTS
+    function badgeClass(status) {
+      if (status === 'Present') return 'bg-green-50 text-green-700';
+      if (status === 'Absent') return 'bg-red-50 text-uandi-red';
+      return 'bg-amber-50 text-amber-700';
+    }
 
-      currentRecords.slice(0, 100).forEach(r => {
-        const badge = r.status === 'Present'
-          ? 'bg-green-50 text-green-700'
-          : r.status === 'Absent'
-          ? 'bg-red-50 text-uandi-red'
-          : 'bg-amber-50 text-amber-700';
+    function renderHistoryTables() {
+      const childTbody = document.getElementById('childHistoryTableBody');
+      childTbody.innerHTML = '';
+      childRecords.slice(0, 100).forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-3 whitespace-nowrap text-gray-600">${r.date}</td>
+          <td class="px-4 py-3 font-medium">${r.childName}</td>
+          <td class="px-4 py-3 text-gray-600">${r.volunteerName || 'Unassigned'}</td>
+          <td class="px-4 py-3 text-xs text-gray-500">${r.markedBy || '-'}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass(r.status)}">${r.status}</span></td>
+        `;
+        childTbody.appendChild(tr);
+      });
 
+      const volTbody = document.getElementById('volHistoryTableBody');
+      volTbody.innerHTML = '';
+      volRecords.slice(0, 100).forEach(r => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="px-4 py-3 whitespace-nowrap text-gray-600">${r.date}</td>
           <td class="px-4 py-3 font-medium">${r.name}</td>
           <td class="px-4 py-3 text-gray-600">${r.topic || 'Regular Class'}</td>
-          <td class="px-4 py-3">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badge}">${r.status}</span>
-          </td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass(r.status)}">${r.status}</span></td>
         `;
-        tbody.appendChild(tr);
+        volTbody.appendChild(tr);
       });
     }
 
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const headers = ['Date', 'Name', 'Email', 'Topic', 'Status'];
-      const rows = currentRecords.map(r => [r.date, `"${r.name}"`, r.email, `"${r.topic || ''}"`, r.status]);
-      const csv = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    function downloadCsv(filename, headers, rows) {
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `uandi-attendance-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = filename;
       a.click();
+    }
+
+    document.getElementById('exportChildCsvBtn').addEventListener('click', () => {
+      downloadCsv(
+        `uandi-children-attendance-${todayStr}.csv`,
+        ['Date', 'Child Name', 'Grade', 'Assigned Volunteer', 'Topic', 'Status', 'Marked By'],
+        childRecords.map(r => [r.date, `"${r.childName}"`, `"${r.grade || ''}"`, `"${r.volunteerName || ''}"`, `"${r.topic || ''}"`, r.status, r.markedBy || ''])
+      );
+    });
+
+    document.getElementById('exportVolCsvBtn').addEventListener('click', () => {
+      downloadCsv(
+        `uandi-volunteer-attendance-${todayStr}.csv`,
+        ['Date', 'Volunteer Name', 'Email', 'Topic', 'Status'],
+        volRecords.map(r => [r.date, `"${r.name}"`, r.email, `"${r.topic || ''}"`, r.status])
+      );
     });
   </script>
 </body>
