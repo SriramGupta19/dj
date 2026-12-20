@@ -25,64 +25,6 @@
       background-image: radial-gradient(rgba(230, 57, 70, 0.14) 1px, transparent 1px);
       background-size: 22px 22px;
     }
-
-    @keyframes pendulumSwing {
-      0%, 100% { transform: rotate(-18deg); }
-      50% { transform: rotate(22deg); }
-    }
-
-    @keyframes lensGlideA {
-      0%, 100% { transform: translate(0px, 0px) scale(1); }
-      50% { transform: translate(14px, -16px) scale(1.04); }
-    }
-
-    @keyframes lensGlideB {
-      0%, 100% { transform: translate(0px, 0px) scale(1); }
-      50% { transform: translate(-14px, 12px) scale(0.97); }
-    }
-
-    @keyframes waveRibbon {
-      0% { stroke-dashoffset: 520; }
-      100% { stroke-dashoffset: 0; }
-    }
-
-    @keyframes diamondSpin {
-      0%, 100% { transform: rotate(45deg) scale(1); }
-      50% { transform: rotate(135deg) scale(0.88); }
-    }
-
-    .bauhaus-pendulum {
-      transform-origin: 230px 72px;
-      animation: pendulumSwing 8.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-    }
-
-    .bauhaus-lens-red {
-      animation: lensGlideA 10s ease-in-out infinite;
-    }
-
-    .bauhaus-lens-dark {
-      animation: lensGlideB 11.5s ease-in-out infinite;
-    }
-
-    .bauhaus-ribbon {
-      stroke-dasharray: 140 380;
-      animation: waveRibbon 9s linear infinite;
-    }
-
-    .bauhaus-diamond {
-      transform-origin: 332px 136px;
-      animation: diamondSpin 12s ease-in-out infinite;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .bauhaus-pendulum,
-      .bauhaus-lens-red,
-      .bauhaus-lens-dark,
-      .bauhaus-ribbon,
-      .bauhaus-diamond {
-        animation: none;
-      }
-    }
   </style>
 </head>
 <body class="bg-white text-uandi-dark font-sans antialiased min-h-dvh flex flex-col">
@@ -134,45 +76,8 @@
         <p id="statusMsg" role="alert" class="text-sm text-red-600 font-medium hidden"></p>
       </div>
 
-      <div class="hidden lg:flex lg:col-span-5 justify-center items-center select-none pointer-events-none" aria-hidden="true">
-        <svg viewBox="0 0 460 440" class="w-full max-w-[440px] h-auto overflow-visible">
-          <g stroke="#0F172A" stroke-opacity="0.12" stroke-width="1">
-            <line x1="60" y1="72" x2="400" y2="72" />
-            <line x1="60" y1="368" x2="400" y2="368" />
-            <line x1="230" y1="42" x2="230" y2="398" stroke-dasharray="4 6" />
-            <path d="M 76 62 L 76 82 M 66 72 L 86 72" />
-            <path d="M 384 358 L 384 378 M 374 368 L 394 368" />
-          </g>
-
-          <g class="bauhaus-pendulum">
-            <path d="M 110 72 A 120 120 0 0 0 350 72" fill="none" stroke="#E63946" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="5 7" />
-            <line x1="230" y1="72" x2="230" y2="318" stroke="#0F172A" stroke-opacity="0.25" stroke-width="1.5" />
-            <circle cx="230" cy="72" r="5" fill="#0F172A" />
-            <circle cx="230" cy="318" r="16" fill="#E63946" />
-            <circle cx="230" cy="318" r="6" fill="#FFFFFF" />
-          </g>
-
-          <g class="bauhaus-lens-dark">
-            <path d="M 130 250 A 96 96 0 0 1 322 250 Z" fill="#0F172A" fill-opacity="0.92" />
-            <rect x="158" y="266" width="136" height="14" rx="7" fill="#0F172A" fill-opacity="0.14" />
-          </g>
-
-          <g class="bauhaus-lens-red">
-            <circle cx="192" cy="198" r="68" fill="#E63946" fill-opacity="0.86" style="mix-blend-mode: multiply;" />
-            <circle cx="192" cy="198" r="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2" />
-          </g>
-
-          <path
-            class="bauhaus-ribbon"
-            d="M 74 286 C 138 220, 198 334, 268 242 C 314 182, 356 218, 396 176"
-            fill="none"
-            stroke="#E63946"
-            stroke-width="3"
-            stroke-linecap="round"
-          />
-
-          <rect class="bauhaus-diamond" x="318" y="122" width="28" height="28" rx="4" fill="none" stroke="#0F172A" stroke-width="2.5" />
-        </svg>
+      <div class="hidden lg:flex lg:col-span-5 justify-center items-center select-none" aria-hidden="true">
+        <canvas id="kineticArtCanvas" width="460" height="460" class="w-full max-w-[440px] h-auto"></canvas>
       </div>
 
     </div>
@@ -182,6 +87,102 @@
     <span>U&I DJF &bull; 2026-27</span>
     <span>Teach &bull; Care &bull; Empower</span>
   </footer>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('kineticArtCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = 460;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
+      canvas.addEventListener('mousemove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        pointer.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        pointer.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        pointer.tx = 0;
+        pointer.ty = 0;
+      });
+
+      function render(ms) {
+        const t = reduced ? 1.2 : ms * 0.00055;
+        pointer.x += (pointer.tx - pointer.x) * 0.06;
+        pointer.y += (pointer.ty - pointer.y) * 0.06;
+
+        ctx.clearRect(0, 0, size, size);
+
+        const cx = size * 0.5 + pointer.x * 14;
+        const cy = size * 0.5 + pointer.y * 14;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 8]);
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.5, 192, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const strands = 18;
+        for (let i = 0; i < strands; i++) {
+          const ratio = i / strands;
+          const phase = ratio * Math.PI * 1.15;
+          const isRed = i % 3 !== 0;
+
+          ctx.beginPath();
+          const steps = 120;
+          for (let s = 0; s <= steps; s++) {
+            const a = (s / steps) * Math.PI * 2;
+            const morph = Math.sin(a * 3 + t + phase) * 26 + Math.cos(a * 2 - t * 0.8 + phase) * 18;
+            const rx = 148 + morph + pointer.x * 18 * Math.sin(a + phase);
+            const ry = 148 - morph * 0.85 + pointer.y * 18 * Math.cos(a - phase);
+            const rot = t * 0.35 + ratio * 0.42;
+
+            const px = Math.cos(a) * rx;
+            const py = Math.sin(a) * ry;
+            const x = cx + px * Math.cos(rot) - py * Math.sin(rot);
+            const y = cy + px * Math.sin(rot) + py * Math.cos(rot);
+
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+
+          ctx.strokeStyle = isRed
+            ? `rgba(230, 57, 70, ${0.12 + ratio * 0.24})`
+            : `rgba(15, 23, 42, ${0.1 + ratio * 0.2})`;
+          ctx.lineWidth = isRed ? 1.35 : 1.1;
+          ctx.stroke();
+        }
+
+        const nodes = 5;
+        for (let n = 0; n < nodes; n++) {
+          const angle = t * 0.7 + (n * Math.PI * 2) / nodes;
+          const orbitR = 112 + Math.sin(t * 1.4 + n) * 22;
+          const nx = cx + Math.cos(angle) * orbitR;
+          const ny = cy + Math.sin(angle * 1.2) * orbitR;
+
+          ctx.beginPath();
+          ctx.arc(nx, ny, n % 2 === 0 ? 4.5 : 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = n % 2 === 0 ? '#E63946' : '#0F172A';
+          ctx.fill();
+        }
+
+        if (!reduced) requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
 
   <script type="module">
     import {
@@ -216,7 +217,7 @@
           return;
         }
         await signOut(auth);
-        showError('Access denied. Contact Admins to register your email.');
+        showError('Access denied. Contact your Center Admin to register your email.');
         return;
       }
 
