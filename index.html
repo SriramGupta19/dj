@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>U&I Volunteer Attendance Portal</title>
+  <title>U&I Volunteer & Student Attendance Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,11 +29,10 @@
 
   <header class="bg-white border-b border-gray-200">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded bg-uandi-red text-white font-bold flex items-center justify-center text-sm tracking-tight">
-          U&I
-        </div>
-        <span class="font-semibold text-base tracking-tight">Volunteer Portal</span>
+      <div class="flex items-center gap-3">
+        <img src="uandi.png" alt="U&I Logo" class="h-9 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="hidden w-9 h-9 rounded bg-uandi-red text-white font-bold items-center justify-center text-sm">U&I</div>
+        <span class="font-semibold text-base tracking-tight border-l border-gray-200 pl-3">Attendance Portal</span>
       </div>
       <button id="navLoginBtn" class="text-sm font-medium text-uandi-red hover:text-red-700 transition">
         Sign In
@@ -46,13 +45,13 @@
       
       <div class="lg:col-span-7 space-y-6">
         <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider bg-red-50 text-uandi-red rounded-full">
-          U&I Teach & Care Operations
+          U&I Learning Center Operations
         </span>
         <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-uandi-dark leading-tight">
           Every hour volunteered shapes a child's future.
         </h1>
         <p class="text-gray-600 text-base sm:text-lg max-w-xl leading-relaxed">
-          Centralized session check-ins and attendance tracking for U&I learning center volunteers and leaders.
+          Unified session check-ins for U&I volunteers and students, mentor pairing, and center-wide attendance tracking.
         </p>
 
         <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -72,19 +71,19 @@
 
       <div class="lg:col-span-5">
         <div class="bg-white border border-gray-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-5">
-          <h2 class="font-semibold text-lg text-uandi-dark">Portal Access Rules</h2>
+          <h2 class="font-semibold text-lg text-uandi-dark">Portal Access & Workflow</h2>
           <ul class="space-y-4 text-sm text-gray-600">
             <li class="flex items-start gap-3">
               <span class="w-5 h-5 rounded-full bg-red-50 text-uandi-red font-semibold flex items-center justify-center shrink-0 text-xs mt-0.5">1</span>
-              <span><strong>Invite-Only Login:</strong> Only Google accounts registered by a Center Admin can access the dashboard.</span>
+              <span><strong>Invite-Only Google Sign-In:</strong> Only volunteers whitelisted by a Center Admin can enter the portal.</span>
             </li>
             <li class="flex items-start gap-3">
               <span class="w-5 h-5 rounded-full bg-red-50 text-uandi-red font-semibold flex items-center justify-center shrink-0 text-xs mt-0.5">2</span>
-              <span><strong>Volunteer Viewers:</strong> Track your personal attendance percentage, session logs, and center updates.</span>
+              <span><strong>Volunteers:</strong> Mark attendance for assigned or center children, view student history, and track personal attendance.</span>
             </li>
             <li class="flex items-start gap-3">
               <span class="w-5 h-5 rounded-full bg-red-50 text-uandi-red font-semibold flex items-center justify-center shrink-0 text-xs mt-0.5">3</span>
-              <span><strong>Center Admins:</strong> Mark weekend session attendance, manage volunteer roles, and export reports.</span>
+              <span><strong>Center Admins:</strong> Mark both volunteer and child attendance, pair each child with a mentor volunteer, and export CSV reports.</span>
             </li>
           </ul>
         </div>
@@ -96,7 +95,7 @@
   <footer class="bg-white border-t border-gray-200 py-5">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
       <span>U&I Trust Volunteer Operations</span>
-      <span>Authorized Volunteers Only</span>
+      <span>Authorized Volunteers & Admins Only</span>
     </div>
   </footer>
 
@@ -127,7 +126,6 @@
             email,
             name: user.displayName || 'Super Admin',
             role: 'admin',
-            center: 'Main Center',
             addedAt: serverTimestamp()
           });
           window.location.href = 'admin.html';
