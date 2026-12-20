@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Attendance — U&I Portal</title>
+  <title>Volunteer Dashboard — U&I Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
@@ -22,10 +22,11 @@
 <body class="bg-uandi-light text-uandi-dark font-sans antialiased min-h-screen flex flex-col">
 
   <header class="bg-white border-b border-gray-200 sticky top-0 z-10">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded bg-uandi-red text-white font-bold flex items-center justify-center text-sm">U&I</div>
-        <span class="font-semibold text-base">Volunteer Dashboard</span>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="uandi.png" alt="U&I Logo" class="h-8 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="hidden w-8 h-8 rounded bg-uandi-red text-white font-bold items-center justify-center text-sm">U&I</div>
+        <span class="font-semibold text-sm sm:text-base border-l border-gray-200 pl-3">Volunteer Portal</span>
       </div>
       <div class="flex items-center gap-3">
         <a id="adminLink" href="admin.html" class="hidden text-xs sm:text-sm text-uandi-red font-medium hover:underline">
@@ -38,62 +39,188 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <div class="bg-white p-5 sm:p-6 rounded-xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- PROFILE & SUMMARY -->
+    <div class="bg-white p-5 rounded-xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Welcome Back</p>
-        <h1 id="volName" class="text-xl sm:text-2xl font-bold mt-0.5">Volunteer</h1>
+        <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Volunteer Profile</p>
+        <h1 id="volName" class="text-xl font-bold mt-0.5">Volunteer</h1>
         <p id="volEmail" class="text-xs text-gray-500 mt-0.5"></p>
       </div>
-      <span id="roleBadge" class="self-start sm:self-center px-3 py-1 text-xs font-semibold rounded-full bg-red-50 text-uandi-red capitalize">
-        Viewer
-      </span>
-    </div>
-
-    <div class="grid grid-cols-3 gap-3 sm:gap-4">
-      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Attendance</p>
-        <p id="myRate" class="text-2xl sm:text-3xl font-bold text-uandi-red mt-1">0%</p>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Present</p>
-        <p id="myPresent" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
-        <p class="text-xs text-gray-500">Total Sessions</p>
-        <p id="myTotal" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <p class="text-xs text-gray-500">My Attendance</p>
+          <p id="myRateTop" class="text-lg font-bold text-uandi-red">0%</p>
+        </div>
+        <span id="roleBadge" class="px-3 py-1 text-xs font-semibold rounded-full bg-red-50 text-uandi-red capitalize">
+          Viewer
+        </span>
       </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-gray-200">
-        <h2 class="font-semibold text-base">My Session Log</h2>
-      </div>
-      <div id="emptyState" class="p-8 text-center text-sm text-gray-500 hidden">
-        No attendance sessions recorded yet.
-      </div>
-      <div class="overflow-x-auto">
-        <table id="logTable" class="w-full text-left text-sm">
-          <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
-            <tr>
-              <th class="px-5 py-3">Date</th>
-              <th class="px-5 py-3">Session</th>
-              <th class="px-5 py-3 text-right">Status</th>
-            </tr>
-          </thead>
-          <tbody id="myLogsBody" class="divide-y divide-gray-100"></tbody>
-        </table>
-      </div>
+    <!-- TABS -->
+    <div class="flex border-b border-gray-200 gap-6 overflow-x-auto">
+      <button data-tab="markChildTab" class="tab-btn pb-3 text-sm font-semibold border-b-2 border-uandi-red text-uandi-red whitespace-nowrap">
+        Mark Children Attendance
+      </button>
+      <button data-tab="childLogsTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+        Children Attendance View
+      </button>
+      <button data-tab="myAttTab" class="tab-btn pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-uandi-dark whitespace-nowrap">
+        My Attendance
+      </button>
     </div>
+
+    <!-- TAB 1: MARK CHILDREN ATTENDANCE -->
+    <section id="markChildTab" class="tab-panel space-y-4">
+      <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Session Date</label>
+              <input type="date" id="sessionDate" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Session Topic</label>
+              <input type="text" id="sessionTopic" value="Regular Class" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-uandi-red" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Children Scope</label>
+              <select id="childScopeSelect" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-uandi-red">
+                <option value="mine">My Assigned Children</option>
+                <option value="all">All Center Children</option>
+              </select>
+            </div>
+          </div>
+          <button id="saveChildAttBtn" class="bg-uandi-red hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition w-full lg:w-auto">
+            Save Attendance
+          </button>
+        </div>
+
+        <p id="saveToast" class="text-sm text-green-700 font-medium hidden"></p>
+        <div id="markChildList" class="divide-y divide-gray-100"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHILDREN ATTENDANCE VIEW -->
+    <section id="childLogsTab" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-semibold text-base">Student Attendance Summary</h2>
+            <p class="text-xs text-gray-500">Attendance rates across recorded sessions</p>
+          </div>
+          <select id="summaryScopeSelect" class="border border-gray-300 rounded-lg px-3 py-1.5 text-xs bg-white">
+            <option value="mine">My Assigned Children</option>
+            <option value="all">All Center Children</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-5 py-3">Child</th>
+                <th class="px-5 py-3">Grade</th>
+                <th class="px-5 py-3">Mentor</th>
+                <th class="px-5 py-3">Present / Total</th>
+                <th class="px-5 py-3 text-right">Rate</th>
+              </tr>
+            </thead>
+            <tbody id="childSummaryBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200">
+          <h2 class="font-semibold text-base">Recent Student Session Logs</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-5 py-3">Date</th>
+                <th class="px-5 py-3">Child</th>
+                <th class="px-5 py-3">Topic</th>
+                <th class="px-5 py-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="childHistoryBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY VOLUNTEER ATTENDANCE -->
+    <section id="myAttTab" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+          <p class="text-xs text-gray-500">Attendance Rate</p>
+          <p id="myRate" class="text-2xl sm:text-3xl font-bold text-uandi-red mt-1">0%</p>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+          <p class="text-xs text-gray-500">Sessions Present</p>
+          <p id="myPresent" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-gray-200">
+          <p class="text-xs text-gray-500">Total Sessions</p>
+          <p id="myTotal" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200">
+          <h2 class="font-semibold text-base">My Session Log</h2>
+        </div>
+        <div id="myEmptyState" class="p-8 text-center text-sm text-gray-500 hidden">
+          No volunteer attendance sessions recorded yet.
+        </div>
+        <div class="overflow-x-auto">
+          <table id="myLogTable" class="w-full text-left text-sm">
+            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+              <tr>
+                <th class="px-5 py-3">Date</th>
+                <th class="px-5 py-3">Session</th>
+                <th class="px-5 py-3 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="myLogsBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
   </main>
 
   <script type="module">
     import {
       auth, db, signOut, onAuthStateChanged,
-      doc, getDoc, collection, getDocs, query, where
+      doc, getDoc, setDoc, collection, getDocs, query, where, serverTimestamp
     } from './firebase-config.js';
+
+    let myEmail = '';
+    let allChildren = [];
+    let allChildAtt = [];
+    let myVolAtt = [];
+    let draftStatus = {};
+
+    const sessionDateInput = document.getElementById('sessionDate');
+    sessionDateInput.value = new Date().toISOString().split('T')[0];
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('border-uandi-red', 'text-uandi-red', 'font-semibold');
+          b.classList.add('border-transparent', 'text-gray-500');
+        });
+        btn.classList.add('border-uandi-red', 'text-uandi-red', 'font-semibold');
+        btn.classList.remove('border-transparent', 'text-gray-500');
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(btn.dataset.tab).classList.remove('hidden');
+      });
+    });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await signOut(auth);
@@ -106,8 +233,8 @@
         return;
       }
 
-      const email = user.email.toLowerCase();
-      const userSnap = await getDoc(doc(db, 'users', email));
+      myEmail = user.email.toLowerCase();
+      const userSnap = await getDoc(doc(db, 'users', myEmail));
 
       if (!userSnap.exists()) {
         await signOut(auth);
@@ -117,50 +244,222 @@
 
       const profile = userSnap.data();
       document.getElementById('volName').textContent = profile.name || user.displayName || 'Volunteer';
-      document.getElementById('volEmail').textContent = email;
+      document.getElementById('volEmail').textContent = myEmail;
       document.getElementById('roleBadge').textContent = profile.role;
 
       if (profile.role === 'admin') {
         document.getElementById('adminLink').classList.remove('hidden');
       }
 
-      const q = query(collection(db, 'attendance'), where('email', '==', email));
-      const snap = await getDocs(q);
-      const logs = snap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
+      await loadAllData();
+    });
 
-      const total = logs.length;
-      const present = logs.filter(l => l.status === 'Present').length;
+    async function loadAllData() {
+      const childrenSnap = await getDocs(collection(db, 'children'));
+      allChildren = childrenSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
+
+      const hasAssigned = allChildren.some(c => c.volunteerEmail === myEmail);
+      if (!hasAssigned) {
+        document.getElementById('childScopeSelect').value = 'all';
+        document.getElementById('summaryScopeSelect').value = 'all';
+      }
+
+      const childAttSnap = await getDocs(collection(db, 'child_attendance'));
+      allChildAtt = childAttSnap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
+
+      const volQ = query(collection(db, 'attendance'), where('email', '==', myEmail));
+      const volSnap = await getDocs(volQ);
+      myVolAtt = volSnap.docs.map(d => d.data()).sort((a, b) => b.date.localeCompare(a.date));
+
+      renderMyVolStats();
+      loadDraftForDate();
+      renderChildViewTables();
+    }
+
+    function badgeClass(status) {
+      if (status === 'Present') return 'bg-green-50 text-green-700';
+      if (status === 'Absent') return 'bg-red-50 text-uandi-red';
+      return 'bg-amber-50 text-amber-700';
+    }
+
+    function renderMyVolStats() {
+      const total = myVolAtt.length;
+      const present = myVolAtt.filter(l => l.status === 'Present').length;
       const rate = total > 0 ? Math.round((present / total) * 100) : 0;
 
+      document.getElementById('myRateTop').textContent = `${rate}%`;
       document.getElementById('myRate').textContent = `${rate}%`;
       document.getElementById('myPresent').textContent = present;
       document.getElementById('myTotal').textContent = total;
 
+      const tbody = document.getElementById('myLogsBody');
+      tbody.innerHTML = '';
+
       if (total === 0) {
-        document.getElementById('emptyState').classList.remove('hidden');
-        document.getElementById('logTable').classList.add('hidden');
+        document.getElementById('myEmptyState').classList.remove('hidden');
+        document.getElementById('myLogTable').classList.add('hidden');
         return;
       }
 
-      const tbody = document.getElementById('myLogsBody');
-      logs.forEach(item => {
-        const badge = item.status === 'Present'
-          ? 'bg-green-50 text-green-700'
-          : item.status === 'Absent'
-          ? 'bg-red-50 text-uandi-red'
-          : 'bg-amber-50 text-amber-700';
+      document.getElementById('myEmptyState').classList.add('hidden');
+      document.getElementById('myLogTable').classList.remove('hidden');
 
+      myVolAtt.forEach(item => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="px-5 py-3.5 whitespace-nowrap font-medium">${item.date}</td>
           <td class="px-5 py-3.5 text-gray-600">${item.topic || 'Regular Class'}</td>
           <td class="px-5 py-3.5 text-right">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badge}">${item.status}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass(item.status)}">${item.status}</span>
           </td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function getScopedChildren(scope) {
+      if (scope === 'mine') {
+        return allChildren.filter(c => c.volunteerEmail === myEmail);
+      }
+      return allChildren;
+    }
+
+    function loadDraftForDate() {
+      const date = sessionDateInput.value;
+      draftStatus = {};
+      allChildren.forEach(c => {
+        const existing = allChildAtt.find(r => r.date === date && r.childId === c.id);
+        draftStatus[c.id] = existing ? existing.status : 'Present';
+      });
+      renderMarkChildList();
+    }
+
+    sessionDateInput.addEventListener('change', loadDraftForDate);
+    document.getElementById('childScopeSelect').addEventListener('change', renderMarkChildList);
+
+    function renderMarkChildList() {
+      const scope = document.getElementById('childScopeSelect').value;
+      const list = getScopedChildren(scope);
+      const container = document.getElementById('markChildList');
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        container.innerHTML = '<p class="py-6 text-sm text-gray-500 text-center">No children found in this view. Switch scope to "All Center Children" or ask an Admin to pair students.</p>';
+        return;
+      }
+
+      list.forEach(c => {
+        const status = draftStatus[c.id] || 'Present';
+        const row = document.createElement('div');
+        row.className = 'py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        row.innerHTML = `
+          <div>
+            <p class="font-medium text-sm text-uandi-dark">${c.name} <span class="text-xs font-normal text-gray-500">(${c.grade || 'Student'})</span></p>
+            <p class="text-xs text-gray-500">Mentor: ${c.volunteerName || 'Unassigned'}</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 self-start sm:self-auto">
+            ${['Present', 'Absent', 'Excused'].map(opt => `
+              <button type="button" data-id="${c.id}" data-status="${opt}"
+                class="status-pill px-3 py-1.5 text-xs font-medium rounded-md transition ${
+                  status === opt
+                    ? (opt === 'Present' ? 'bg-green-600 text-white' : opt === 'Absent' ? 'bg-uandi-red text-white' : 'bg-amber-500 text-white')
+                    : 'text-gray-600 hover:text-uandi-dark'
+                }">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draftStatus[btn.dataset.id] = btn.dataset.status;
+          renderMarkChildList();
+        });
+      });
+    }
+
+    document.getElementById('saveChildAttBtn').addEventListener('click', async () => {
+      const date = sessionDateInput.value;
+      const topic = document.getElementById('sessionTopic').value.trim() || 'Regular Class';
+      const scope = document.getElementById('childScopeSelect').value;
+      const targets = getScopedChildren(scope);
+      if (!date || targets.length === 0) return;
+
+      const btn = document.getElementById('saveChildAttBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      for (const c of targets) {
+        await setDoc(doc(db, 'child_attendance', `${date}_${c.id}`), {
+          date,
+          topic,
+          childId: c.id,
+          childName: c.name,
+          grade: c.grade || '',
+          volunteerEmail: c.volunteerEmail || '',
+          volunteerName: c.volunteerName || 'Unassigned',
+          status: draftStatus[c.id] || 'Present',
+          markedBy: myEmail,
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Save Attendance';
+      const toast = document.getElementById('saveToast');
+      toast.textContent = `Saved attendance for ${targets.length} ${targets.length === 1 ? 'child' : 'children'} on ${date}.`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+      await loadAllData();
     });
+
+    document.getElementById('summaryScopeSelect').addEventListener('change', renderChildViewTables);
+
+    function renderChildViewTables() {
+      const scope = document.getElementById('summaryScopeSelect').value;
+      const scopedChildren = getScopedChildren(scope);
+      const scopedIds = new Set(scopedChildren.map(c => c.id));
+
+      const summaryBody = document.getElementById('childSummaryBody');
+      summaryBody.innerHTML = '';
+
+      scopedChildren.forEach(c => {
+        const recs = allChildAtt.filter(r => r.childId === c.id);
+        const present = recs.filter(r => r.status === 'Present').length;
+        const pct = recs.length > 0 ? Math.round((present / recs.length) * 100) : 0;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-5 py-3 font-medium">${c.name}</td>
+          <td class="px-5 py-3 text-gray-600">${c.grade || '-'}</td>
+          <td class="px-5 py-3 text-gray-600">${c.volunteerName || 'Unassigned'}</td>
+          <td class="px-5 py-3 text-gray-600">${present} / ${recs.length}</td>
+          <td class="px-5 py-3 text-right font-semibold text-uandi-red">${pct}%</td>
+        `;
+        summaryBody.appendChild(tr);
+      });
+
+      const historyBody = document.getElementById('childHistoryBody');
+      historyBody.innerHTML = '';
+      allChildAtt
+        .filter(r => scope === 'all' || scopedIds.has(r.childId))
+        .slice(0, 60)
+        .forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="px-5 py-3 whitespace-nowrap font-medium">${r.date}</td>
+            <td class="px-5 py-3">${r.childName}</td>
+            <td class="px-5 py-3 text-gray-600">${r.topic || 'Regular Class'}</td>
+            <td class="px-5 py-3 text-right">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass(r.status)}">${r.status}</span>
+            </td>
+          `;
+          historyBody.appendChild(tr);
+        });
+    }
   </script>
 </body>
 </html>
