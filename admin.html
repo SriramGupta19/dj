@@ -276,9 +276,13 @@
     <section id="tab-roster" class="tab-panel hidden grid grid-cols-1 xl:grid-cols-2 gap-6">
       <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-4">
         <h2 class="text-lg font-bold">Volunteers</h2>
-        <form id="addVolunteerForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <form id="addVolunteerForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           <input id="volNameInput" type="text" required placeholder="Full name" class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
           <input id="volEmailInput" type="email" required placeholder="email@example.com" class="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm" />
+          <select id="volRoleSelect" class="px-3 py-2.5 rounded-xl border border-gray-300 text-sm bg-white">
+            <option value="volunteer">Volunteer</option>
+            <option value="admin">Admin</option>
+          </select>
           <button type="submit" class="px-4 py-2.5 rounded-xl bg-uandi-red text-white text-sm font-semibold hover:bg-red-700">Add / Update</button>
         </form>
         <div id="volunteerRosterList" class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden"></div>
@@ -1153,8 +1157,9 @@
       e.preventDefault();
       const name = document.getElementById('volNameInput').value.trim();
       const email = document.getElementById('volEmailInput').value.trim().toLowerCase();
+      const role = document.getElementById('volRoleSelect').value === 'admin' ? 'admin' : 'volunteer';
       if (!email) return;
-      await setDoc(doc(db, 'users', email), { email, name, role: 'volunteer', addedAt: serverTimestamp() }, { merge: true });
+      await setDoc(doc(db, 'users', email), { email, name, role, addedAt: serverTimestamp() }, { merge: true });
       e.target.reset();
     });
 
