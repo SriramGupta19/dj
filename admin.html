@@ -413,6 +413,24 @@
     volDateInput.value = todayStr;
     childDateInput.value = todayStr;
 
+    const STORAGE_KEY_VOL_REOPENED = 'uandi_admin_vol_reopened_v1';
+    const STORAGE_KEY_CHILD_REOPENED = 'uandi_admin_child_reopened_v1';
+
+    function loadReopenedSet(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveReopenedSet(key, setObj) {
+      try {
+        localStorage.setItem(key, JSON.stringify([...setObj]));
+      } catch {}
+    }
+
     let myEmail = '';
     let currentUsers = [];
     let currentChildren = [];
@@ -425,8 +443,8 @@
     let childDirty = false;
     let isSubmittingVol = false;
     let isSubmittingChild = false;
-    let volClosedDates = new Set();
-    let childClosedDates = new Set();
+    let volReopenedDates = loadReopenedSet(STORAGE_KEY_VOL_REOPENED);
+    let childReopenedDates = loadReopenedSet(STORAGE_KEY_CHILD_REOPENED);
     let activeVolField = 'name';
     let activeChildField = 'name';
 
@@ -514,11 +532,7 @@
           const applicable = present + absent;
           const pct = applicable > 0 ? Math.round((present / applicable) * 1000) / 10 : null;
           const state = pct === null ? 'nodata' : (pct >= threshold ? 'eligible' : 'below');
-          return {
-            name: u.name || u.email,
-            detail: u.email,
-            present, absent, excused, applicable, pct, state
-          };
+          return { name: u.name || u.email, detail: u.email, present, absent, excused, applicable, pct, state };
         });
       }
 
@@ -830,7 +844,8 @@
         }
       });
 
-      if (isSubmitted && volClosedDates.has(date) && !volDirty) {
+      const shouldShowClosed = isSubmitted && !volReopenedDates.has(date) && !volDirty;
+      if (shouldShowClosed) {
         submitBtn.classList.add('hidden');
         closedBox.classList.remove('hidden');
         listBox.classList.add('hidden');
@@ -950,7 +965,8 @@
         }
       });
 
-      if (isSubmitted && childClosedDates.has(date) && !childDirty) {
+      const shouldShowClosed = isSubmitted && !childReopenedDates.has(date) && !childDirty;
+      if (shouldShowClosed) {
         submitBtn.classList.add('hidden');
         closedBox.classList.remove('hidden');
         listBox.classList.add('hidden');
@@ -987,7 +1003,8 @@
           btn.addEventListener('click', () => {
             const d = btn.dataset.openVolDate;
             volDateInput.value = d;
-            volClosedDates.delete(d);
+            volReopenedDates.add(d);
+            saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
             volDirty = false;
             volDraftStatus = {};
             syncVolDateView();
@@ -1019,7 +1036,8 @@
           btn.addEventListener('click', () => {
             const d = btn.dataset.openChildDate;
             childDateInput.value = d;
-            childClosedDates.delete(d);
+            childReopenedDates.add(d);
+            saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
             childDirty = false;
             childDraftStatus = {};
             syncChildDateView();
@@ -1054,14 +1072,16 @@
           const d = btn.dataset.jumpDate;
           if (btn.dataset.jumpType === 'volunteer') {
             volDateInput.value = d;
-            volClosedDates.delete(d);
+            volReopenedDates.add(d);
+            saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
             volDirty = false;
             volDraftStatus = {};
             switchTab('volAttendance');
             syncVolDateView();
           } else {
             childDateInput.value = d;
-            childClosedDates.delete(d);
+            childReopenedDates.add(d);
+            saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
             childDirty = false;
             childDraftStatus = {};
             switchTab('childAttendance');
@@ -1091,7 +1111,8 @@
         ...rowsForDate.map(r => deleteDoc(doc(db, 'attendance', `${date}_${r.email}`))),
         deleteDoc(doc(db, 'attendance_records', `vol_${date}`))
       ]);
-      volClosedDates.delete(date);
+      volReopenedDates.delete(date);
+      saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
       if (volDateInput.value === date) {
         volDirty = false;
         volDraftStatus = {};
@@ -1106,7 +1127,8 @@
         ...rowsForDate.map(r => deleteDoc(doc(db, 'child_attendance', `${date}_${r.childId}`))),
         deleteDoc(doc(db, 'attendance_records', `child_${date}`))
       ]);
-      childClosedDates.delete(date);
+      childReopenedDates.delete(date);
+      saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
       if (childDateInput.value === date) {
         childDirty = false;
         childDraftStatus = {};
@@ -1141,12 +1163,16 @@
     });
 
     document.getElementById('reopenVolBtn').addEventListener('click', () => {
-      volClosedDates.delete(volDateInput.value);
+      const d = volDateInput.value;
+      volReopenedDates.add(d);
+      saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
       syncVolDateView();
     });
 
     document.getElementById('reopenChildBtn').addEventListener('click', () => {
-      childClosedDates.delete(childDateInput.value);
+      const d = childDateInput.value;
+      childReopenedDates.add(d);
+      saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
       syncChildDateView();
     });
 
@@ -1233,7 +1259,8 @@
       const date = volDateInput.value;
       const topic = document.getElementById('volSessionTopic').value.trim() || 'Regular Class';
       if (!date) return;
-      volClosedDates.delete(date);
+      volReopenedDates.add(date);
+      saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
       currentUsers.forEach(u => { volDraftStatus[u.email] = 'Present'; });
       await setDoc(doc(db, 'attendance_records', `vol_${date}`), {
         type: 'volunteer', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
@@ -1245,7 +1272,8 @@
       const date = childDateInput.value;
       const topic = document.getElementById('childSessionTopic').value.trim() || 'Regular Class';
       if (!date) return;
-      childClosedDates.delete(date);
+      childReopenedDates.add(date);
+      saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
       currentChildren.forEach(c => { childDraftStatus[c.id] = 'Present'; });
       await setDoc(doc(db, 'attendance_records', `child_${date}`), {
         type: 'children', date, topic, status: 'draft', createdBy: myEmail, updatedAt: serverTimestamp()
@@ -1293,7 +1321,8 @@
           }, { merge: true })
         ]);
         volDirty = false;
-        volClosedDates.add(date);
+        volReopenedDates.delete(date);
+        saveReopenedSet(STORAGE_KEY_VOL_REOPENED, volReopenedDates);
         showToast('volAttToast', `Volunteer attendance submitted for ${date}.`);
       } finally {
         isSubmittingVol = false;
@@ -1331,7 +1360,8 @@
           }, { merge: true })
         ]);
         childDirty = false;
-        childClosedDates.add(date);
+        childReopenedDates.delete(date);
+        saveReopenedSet(STORAGE_KEY_CHILD_REOPENED, childReopenedDates);
         showToast('childAttToast', `Children attendance submitted for ${date}.`);
       } finally {
         isSubmittingChild = false;
@@ -1380,9 +1410,7 @@
         await Promise.all([
           ...rowsToMigrate.map(r =>
             setDoc(doc(db, 'attendance', `${r.date}_${newEmail}`), {
-              ...r,
-              email: newEmail,
-              updatedAt: serverTimestamp()
+              ...r, email: newEmail, updatedAt: serverTimestamp()
             })
           ),
           ...rowsToMigrate.map(r => deleteDoc(doc(db, 'attendance', `${r.date}_${oldEmail}`))),
